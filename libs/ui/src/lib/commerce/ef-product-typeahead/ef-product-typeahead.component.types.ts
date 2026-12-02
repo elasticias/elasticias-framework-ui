@@ -20,7 +20,13 @@ export interface ProductTypeaheadRow {
   segments: HighlightSegment[];
   /**
    * What matched when the label did not: the shop title or an original name, shown under the label so the row
-   * says why it is there. Absent when the label itself matched.
+   * says why it is there. Absent when the label itself matched. With `rowCaption`, the caption instead, always.
    */
   hint?: HighlightSegment[];
 }
+
+/** A second line for a result row (`rowCaption`), from its product and, in expanded mode, its variant. */
+export type EfProductRowCaption = (
+  product: Record<string, unknown>,
+  variant?: Record<string, unknown>,
+) => string | null | undefined;

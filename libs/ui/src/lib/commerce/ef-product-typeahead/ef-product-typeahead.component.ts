@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import {
+  EfProductRowCaption,
   HighlightSegment,
   ProductTypeaheadRow,
   ProductTypeaheadSelection,
@@ -59,6 +60,12 @@ export class EfProductTypeaheadComponent {
    */
   showVariants = input(true, { transform: booleanAttribute });
   /**
+   * A second line under each row, in place of the matched-name hint, and one more text the row matches on. The order
+   * desk shows the staff name here under the shop title. Called with the row's variant in expanded mode, without one
+   * in compact mode; no text means the row keeps the hint.
+   */
+  rowCaption = input<EfProductRowCaption | null>(null);
+  /**
    * Which catalogue price each row shows and its selection carries: the
    * wholesale price (default) or the shop price for a Web order.
    */
@@ -97,18 +104,28 @@ export class EfProductTypeaheadComponent {
     return keys;
   }
 
-  /** The row when its label or one of its search keys contains the query, else null. */
+  /**
+   * The row when its label, its caption or one of its search keys contains the query, else null. A row with a caption
+   * shows it as its second line; one without shows the search key that matched, if that is what matched.
+   */
   private match(
     row: ProductTypeaheadRow,
     keys: string[],
     q: string,
     nq: string,
+    caption: string | null,
   ): ProductTypeaheadRow | null {
     const norm = EfProductTypeaheadComponent.norm;
-    if (norm(row.label).includes(nq)) return row;
+    const captioned = caption ? { ...row, hint: this.buildSegments(caption, q) } : null;
+    if (norm(row.label).includes(nq) || (caption && norm(caption).includes(nq))) return captioned ?? row;
     const hit = keys.find((k) => norm(k).includes(nq));
     if (!hit) return null;
-    return { ...row, hint: this.buildSegments(hit, q) };
+    return captioned ?? { ...row, hint: this.buildSegments(hit, q) };
+  }
+
+  /** The caption for a product (and the row's variant), trimmed, or null. */
+  private captionOf(product: Record<string, unknown>, variant?: Record<string, unknown>): string | null {
+    return this.rowCaption()?.(product, variant)?.trim() || null;
   }
 
   rows = computed<ProductTypeaheadRow[]>(() => {
@@ -143,7 +160,7 @@ export class EfProductTypeaheadComponent {
               variants: [variant],
               segments: this.buildSegments(label, q),
             };
-            return this.match(row, EfProductTypeaheadComponent.searchKeys(product), q, nq);
+            return this.match(row, EfProductTypeaheadComponent.searchKeys(product), q, nq, this.captionOf(product, variant));
           });
         }
 
@@ -155,7 +172,7 @@ export class EfProductTypeaheadComponent {
           variants,
           segments: this.buildSegments(baseLabel, q),
         };
-        return [this.match(row, EfProductTypeaheadComponent.searchKeys(product), q, nq)];
+        return [this.match(row, EfProductTypeaheadComponent.searchKeys(product), q, nq, this.captionOf(product))];
       })
       .filter((row): row is ProductTypeaheadRow => row !== null);
   });

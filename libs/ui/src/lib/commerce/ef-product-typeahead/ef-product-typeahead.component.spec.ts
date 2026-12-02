@@ -120,6 +120,41 @@ describe('EfProductTypeaheadComponent', () => {
       expect(f.componentInstance.rows()[0].hint!.map((s) => s.text).join('')).toBe('hudson valley');
     });
 
+    describe('with a rowCaption', () => {
+      const staff = (p: Record<string, unknown>, v?: Record<string, unknown>) =>
+        p['id'] === 'p9' ? `[PF] 040 - STYLE THE ONE${v ? ` (${v['title']})` : ''}` : null;
+      const make = (expand: boolean) => {
+        const f = TestBed.createComponent(EfProductTypeaheadComponent);
+        f.componentRef.setInput('products', [{ ...renamed, displayName: 'Nº 040 - PÊCHE LYS' }]);
+        f.componentRef.setInput('rowCaption', staff);
+        f.componentRef.setInput('showVariants', !expand);
+        return f.componentInstance;
+      };
+
+      it('shows the caption under every row, the variant in it in expanded mode', () => {
+        const ta = make(true);
+        ta.query.set('040');
+        expect(ta.rows().map((r) => r.label)).toEqual(['Nº 040 - PÊCHE LYS - 30ML', 'Nº 040 - PÊCHE LYS - 50ML']);
+        expect(ta.rows().map((r) => r.hint!.map((s) => s.text).join(''))).toEqual([
+          '[PF] 040 - STYLE THE ONE (30ML)',
+          '[PF] 040 - STYLE THE ONE (50ML)',
+        ]);
+      });
+
+      it('finds a row by its caption and marks the match there', () => {
+        const ta = make(false);
+        ta.query.set('the one');
+        expect(ta.rows().map((r) => r.label)).toEqual(['Nº 040 - PÊCHE LYS']);
+        expect(ta.rows()[0].hint!.find((s) => s.mark)!.text).toBe('THE ONE');
+      });
+
+      it('shows the caption, not the alias, when an alias matched', () => {
+        const ta = make(false);
+        ta.query.set('london');
+        expect(ta.rows()[0].hint!.map((s) => s.text).join('')).toBe('[PF] 040 - STYLE THE ONE');
+      });
+    });
+
     it('renders the hint line only when the label did not match', () => {
       const f = TestBed.createComponent(EfProductTypeaheadComponent);
       f.componentRef.setInput('products', host.products);
