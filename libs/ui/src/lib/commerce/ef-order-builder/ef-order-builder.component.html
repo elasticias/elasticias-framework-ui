@@ -119,6 +119,7 @@
                   [currency]="currency()"
                   [locale]="locale()"
                   [priceList]="priceList()"
+                  [rowCaption]="searchCaption()"
                   (productSelect)="onTypeaheadSelect($event)"
                   [showVariants]="false" />
               </div>
@@ -218,7 +219,19 @@
           <div class="p">
             <span class="ln">{{ i + 1 }}</span>
             <span class="pp">
-              <span class="nm">{{ item.productDescription }}</span>
+              <span class="nm" [attr.title]="articleName(item)">{{ articleName(item) }}</span>
+              @if (articleCaption(item); as caption) {
+                <span
+                  class="cap"
+                  data-test="line-caption"
+                  [attr.title]="lineCaptionLabelKey() ? (lineCaptionLabelKey()! | translate) + ' : ' + caption : caption">
+                  <i [class]="lineCaptionIcon()" aria-hidden="true"></i>
+                  @if (lineCaptionLabelKey(); as key) {
+                    <span class="sr-only">{{ key | translate }} :</span>
+                  }
+                  <bdi>{{ caption }}</bdi>
+                </span>
+              }
             </span>
           </div>
         </ng-template>

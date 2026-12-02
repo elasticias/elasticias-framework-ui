@@ -24,6 +24,7 @@ import {
   OrderProductsSummary,
   OrderSummaryItem,
   EfOrderRecipient,
+  EfOrderLineText,
 } from './ef-order-builder.component.types';
 import { ProductCountGroupLabel } from '../ef-order-summary/ef-order-summary.component';
 import { EfSelectComponent } from '../../forms/ef-select/ef-select.component';
@@ -39,7 +40,7 @@ import { EfProductTypeaheadComponent } from '../ef-product-typeahead/ef-product-
 import { EfDataCardComponent } from '../../data/ef-data-card/ef-data-card.component';
 import { EfColumnTemplateDirective } from '../../data/ef-data-card/ef-column-template.directive';
 import type { EfDataCardColumn } from '../../data/ef-data-card/ef-data-card.types';
-import { ProductTypeaheadSelection } from '../ef-product-typeahead/ef-product-typeahead.component.types';
+import { EfProductRowCaption, ProductTypeaheadSelection } from '../ef-product-typeahead/ef-product-typeahead.component.types';
 import { EfOrderPriceList } from '../order-pricing';
 import { PhoneUtils, UuidUtils } from '@elasticias/utils';
 
@@ -96,6 +97,17 @@ function toFee(value: number | null | undefined): number {
 })
 export class EfOrderBuilderComponent implements OnInit {
   rowTrackBy = (_: number, item: OrderLineItem) => item.id;
+
+  /** The article cell's text: `lineName` when it gives one, else the line's description. */
+  articleName(item: OrderLineItem): string {
+    return this.lineName()?.(item)?.trim() || item.productDescription || '';
+  }
+
+  /** The muted second line under the article, or null. */
+  articleCaption(item: OrderLineItem): string | null {
+    const caption = this.lineCaption()?.(item)?.trim();
+    return caption && caption !== this.articleName(item) ? caption : null;
+  }
 
   config = input<DocumentConfig>({
     documentType: 'order',
@@ -159,6 +171,21 @@ export class EfOrderBuilderComponent implements OnInit {
    * shop price a Web order is charged. Lines already on the order keep theirs.
    */
   priceList = input<EfOrderPriceList>('wholesale');
+  /**
+   * What a line's article cell reads, when it is not `productDescription`. The order desk shows the staff name here
+   * while the line keeps the name the shopper reads; nothing it returns is saved or sent.
+   */
+  lineName = input<EfOrderLineText | null>(null);
+  /**
+   * A second, muted line under the article, with `lineCaptionIcon` before it, or nothing when it returns no text. The
+   * order desk shows the shop's name for the line here. Display only, like `lineName`.
+   */
+  lineCaption = input<EfOrderLineText | null>(null);
+  lineCaptionIcon = input<string>('pi pi-globe');
+  /** The i18n key that names the caption for assistive technology, and its tooltip. */
+  lineCaptionLabelKey = input<string | null>(null);
+  /** The article search's second line under each result (`ef-product-typeahead` `rowCaption`). */
+  searchCaption = input<EfProductRowCaption | null>(null);
   backendErrors = input<{ [key: string]: string[] }>({});
   /**
    * Delivery amount (TTC) the host owns. It is the builder's only fee source:

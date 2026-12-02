@@ -96,6 +96,12 @@ export interface EfOrderRecipient {
 }
 
 /**
+ * A text the builder shows for a line instead of, or under, its description
+ * (`lineName`, `lineCaption`). Display only: nothing it returns is saved.
+ */
+export type EfOrderLineText = (line: OrderLineItem) => string | null | undefined;
+
+/**
  * Configuration for document types (order, invoice, quote)
  */
 export interface DocumentConfig {
