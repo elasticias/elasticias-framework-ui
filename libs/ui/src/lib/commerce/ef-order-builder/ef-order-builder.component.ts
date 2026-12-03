@@ -25,6 +25,7 @@ import {
   OrderSummaryItem,
   EfOrderRecipient,
   EfOrderLineText,
+  OrderBuilderDiscount,
 } from './ef-order-builder.component.types';
 import { ProductCountGroupLabel } from '../ef-order-summary/ef-order-summary.component';
 import { EfSelectComponent } from '../../forms/ef-select/ef-select.component';
@@ -199,6 +200,23 @@ export class EfOrderBuilderComponent implements OnInit {
   });
 
   /**
+   * Order-level discounts the host applied (a shop order's checkout
+   * promotions): one totals row each, after the line discounts, taken off the
+   * grand total and `exportOrder()`. The lines stay as they are, so a promotion
+   * frozen on the order is never spread into line percents.
+   */
+  discounts = input<readonly OrderBuilderDiscount[]>([]);
+
+  /**
+   * The lines are fixed by the host (a shop order whose checkout promotion was
+   * worked out on them): no line is added, removed or reordered and no quantity
+   * or price changes, while a line's own discount and tax stay editable.
+   */
+  linesLocked = input<boolean>(false);
+  /** The i18n key of the hint shown above locked lines, saying why and what to do. */
+  linesLockedKey = input<string | null>(null);
+
+  /**
    * Optional change-history entries; when non-empty the Historique rail card renders.
    *
    * Host cards that belong in the rail (a delivery card, internal notes) are
@@ -252,10 +270,19 @@ export class EfOrderBuilderComponent implements OnInit {
     }, 0);
   });
 
+  /** The host discounts that show: those above 0. */
+  shownDiscounts = computed(() => this.discounts().filter((d) => d.amount > 0));
+
+  /** What the host discounts take off, on top of the line discounts. */
+  hostDiscountTotal = computed(() =>
+    this.shownDiscounts().reduce((total, d) => total + d.amount, 0),
+  );
+
   finalTotal = computed(() =>
     OrderEntityHelper.roundMoney(
       this.grossTotal() -
-        this.discountTotal() +
+        this.discountTotal() -
+        this.hostDiscountTotal() +
         this.tvaTotal() +
         this.shippingTotal(),
     ),
@@ -455,6 +482,7 @@ export class EfOrderBuilderComponent implements OnInit {
 
   startEditCell(item: OrderLineItem, field: EditableLineField): void {
     if (this.readonly()) return;
+    if (this.linesLocked() && (field === 'qty' || field === 'price')) return;
     this.editingCell.set({ id: item.id, field });
   }
 
@@ -550,6 +578,7 @@ export class EfOrderBuilderComponent implements OnInit {
   }
 
   removeOrderLine(id: string | number | undefined): void {
+    if (this.linesLocked()) return;
     if (this.readonly() || id === undefined) return;
 
     const updatedItems = this.orderLines().filter((item) => item.id !== id);
@@ -809,8 +838,16 @@ export class EfOrderBuilderComponent implements OnInit {
     const order: OrderEntity = { ...this.order() };
     delete order.shippingTotal;
     const fee = this.shippingTotal();
-    return OrderEntityHelper.calculateTotals(
+    const totals = OrderEntityHelper.calculateTotals(
       fee > 0 ? { ...order, shippingTotal: fee } : order,
     );
+    const host = this.hostDiscountTotal();
+    return host > 0
+      ? {
+          ...totals,
+          discountTotal: totals.discountTotal + host,
+          finalTotal: OrderEntityHelper.roundMoney(totals.finalTotal - host),
+        }
+      : totals;
   }
 }

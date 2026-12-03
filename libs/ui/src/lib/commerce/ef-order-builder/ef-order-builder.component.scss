@@ -456,9 +456,17 @@
     /* Title projected into the data card's head slot. */
     .ob-lines-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       gap: 6px;
       min-width: 0;
+
+      .locked {
+        flex-basis: 100%;
+        min-width: 0;
+        font-size: 12px;
+        color: var(--text-mute);
+      }
 
       .strong {
         font-weight: 700;
@@ -506,6 +514,23 @@
 
         &.discount .v {
           color: var(--st-pending-fg);
+        }
+
+        /* A host discount names its promotion, which can be long: one line,
+           cut with an ellipsis, so the amount keeps its column. */
+        &.promotion {
+          min-width: 0;
+
+          .lbl {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          .v {
+            flex: none;
+          }
         }
       }
 

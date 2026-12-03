@@ -1,6 +1,6 @@
 {
   "name": "@elasticias/screens",
-  "version": "1.0.67",
+  "version": "1.0.68",
   "peerDependencies": {
     "@angular/common": "^21.2.25",
     "@angular/core": "^21.2.25",
