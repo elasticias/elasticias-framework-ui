@@ -253,13 +253,48 @@ describe('EfOrderBuilderComponent (delivery amount)', () => {
     expect(row!.querySelector('.lbl')!.textContent!.trim()).toBe('Remise (CANDYLAND20)');
     expect(row!.querySelector('.v')!.textContent!.trim()).toBe('−10,00');
     const rows = Array.from(el.querySelectorAll('.ob-totals > .row'));
-    expect(rows.indexOf(row!)).toBe(2);
+    // Right after the gross: the line-discount row is 0 here, so it is not shown.
+    expect(rows.indexOf(row!)).toBe(1);
     // Gross − line discounts − promotion + tax + fee: the rows add up to the grand total.
     expect(c.grossTotal() - c.discountTotal() - 10 + c.tvaTotal() + c.shippingTotal()).toBe(c.finalTotal());
 
     const exported = c.exportOrder();
     expect(exported.discountTotal).toBe(10);
     expect(exported.finalTotal).toBe(70);
+  });
+
+  it('hides a zero line-discount row when host discounts stand for the discount', () => {
+    const fixture = buildWithLine(30);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.ob-totals .row.discount.lines')).toBeTruthy();
+
+    fixture.componentRef.setInput('discounts', [{ label: 'Remise (CANDYLAND20)', amount: 10 }]);
+    fixture.detectChanges();
+    expect(el.querySelector('.ob-totals .row.discount.lines')).toBeNull();
+    expect(el.querySelectorAll('.ob-totals .row.promotion').length).toBe(1);
+  });
+
+  it('locked lines keep their quantity, price and count but their own discount stays editable', () => {
+    const fixture = buildWithLine(30);
+    fixture.componentRef.setInput('linesLocked', true);
+    fixture.componentRef.setInput('linesLockedKey', 'locked_hint');
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+    const el = fixture.nativeElement as HTMLElement;
+    const line = c.orderLines()[0];
+
+    c.startEditCell(line, 'qty');
+    expect(c.isEditingCell(line, 'qty')).toBe(false);
+    c.startEditCell(line, 'price');
+    expect(c.isEditingCell(line, 'price')).toBe(false);
+    c.startEditCell(line, 'discount');
+    expect(c.isEditingCell(line, 'discount')).toBe(true);
+    c.stopEditCell();
+
+    c.removeOrderLine(line.id);
+    expect(c.orderLines().length).toBe(1);
+    expect(el.querySelector('.qa-grid')).toBeNull();
+    expect(el.querySelector('[data-test="lines-locked"]')!.textContent!.trim()).toBe('locked_hint');
   });
 
   it('no host discount, no promotion row and the total is unchanged', () => {

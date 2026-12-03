@@ -208,6 +208,15 @@ export class EfOrderBuilderComponent implements OnInit {
   discounts = input<readonly OrderBuilderDiscount[]>([]);
 
   /**
+   * The lines are fixed by the host (a shop order whose checkout promotion was
+   * worked out on them): no line is added, removed or reordered and no quantity
+   * or price changes, while a line's own discount and tax stay editable.
+   */
+  linesLocked = input<boolean>(false);
+  /** The i18n key of the hint shown above locked lines, saying why and what to do. */
+  linesLockedKey = input<string | null>(null);
+
+  /**
    * Optional change-history entries; when non-empty the Historique rail card renders.
    *
    * Host cards that belong in the rail (a delivery card, internal notes) are
@@ -473,6 +482,7 @@ export class EfOrderBuilderComponent implements OnInit {
 
   startEditCell(item: OrderLineItem, field: EditableLineField): void {
     if (this.readonly()) return;
+    if (this.linesLocked() && (field === 'qty' || field === 'price')) return;
     this.editingCell.set({ id: item.id, field });
   }
 
@@ -568,6 +578,7 @@ export class EfOrderBuilderComponent implements OnInit {
   }
 
   removeOrderLine(id: string | number | undefined): void {
+    if (this.linesLocked()) return;
     if (this.readonly() || id === undefined) return;
 
     const updatedItems = this.orderLines().filter((item) => item.id !== id);

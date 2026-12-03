@@ -108,7 +108,7 @@
             </div>
           </div>
 
-          @if (!readonly()) {
+          @if (!readonly() && !linesLocked()) {
             <div class="qa-grid">
               <div class="qa-combo-wrap">
                 <ef-label labelKey="label.article" />
@@ -185,7 +185,7 @@
         trackByField="id"
         [hidePager]="true"
         defaultDensity="compact"
-        [reorderable]="!readonly()"
+        [reorderable]="!readonly() && !linesLocked()"
         [fixedLayout]="true"
         (rowReorder)="reorderLine($event)"
         mobileLayout="card">
@@ -193,10 +193,13 @@
         <div tbl-head-info class="ob-lines-head">
           <span class="strong">{{ 'order_builder.lines' | translate }}</span>
           <span class="meta">· {{ orderLines().length }}</span>
+          @if (linesLocked() && linesLockedKey(); as key) {
+            <span class="locked" data-test="lines-locked"><i class="pi pi-lock" aria-hidden="true"></i> {{ key | translate }}</span>
+          }
         </div>
 
         <div tbl-head-actions class="head-actions">
-          @if (config().showCatalogue && !readonly()) {
+          @if (config().showCatalogue && !readonly() && !linesLocked()) {
             <ef-button
               labelKey="action.open_catalogue"
               icon="pi pi-box"
@@ -237,7 +240,7 @@
         </ng-template>
 
         <ng-template efColumnTemplate="price" let-item>
-          @if (!readonly() && isEditingCell(item, 'price')) {
+          @if (!readonly() && !linesLocked() && isEditingCell(item, 'price')) {
             <ef-inputnumber
               [(ngModel)]="item.productUnitPrice"
               (ngModelChange)="onFieldChange(item)"
@@ -252,14 +255,14 @@
               size="small"
               class="!text-end" />
           } @else {
-            <button type="button" class="ln-val" [disabled]="readonly()" (click)="startEditCell(item, 'price')">
+            <button type="button" class="ln-val" [disabled]="readonly() || linesLocked()" (click)="startEditCell(item, 'price')">
               {{ item.productUnitPrice | number: '1.2-2' : locale() }}
             </button>
           }
         </ng-template>
 
         <ng-template efColumnTemplate="qty" let-item>
-          @if (!readonly() && isEditingCell(item, 'qty')) {
+          @if (!readonly() && !linesLocked() && isEditingCell(item, 'qty')) {
             <ef-inputnumber
               [(ngModel)]="item.quantity"
               (ngModelChange)="onFieldChange(item)"
@@ -273,7 +276,7 @@
               size="small"
               class="!text-end" />
           } @else {
-            <button type="button" class="ln-val" [disabled]="readonly()" (click)="startEditCell(item, 'qty')">
+            <button type="button" class="ln-val" [disabled]="readonly() || linesLocked()" (click)="startEditCell(item, 'qty')">
               {{ item.quantity | number: '1.0-4' : locale() }}
             </button>
           }
@@ -330,6 +333,7 @@
         </ng-template>
 
         <ng-template efColumnTemplate="remove" let-item>
+          @if (!linesLocked()) {
           <ef-button
             icon="pi pi-trash"
             ariaLabelKey="common_delete"
@@ -337,6 +341,7 @@
             [text]="true"
             styleClass="ob-del"
             (clickEvent)="removeOrderLine(item.id)" />
+          }
         </ng-template>
       </ef-data-card>
 
@@ -352,10 +357,13 @@
             <span class="lbl">{{ 'order_builder.gross' | translate }}</span>
             <span class="v">{{ grossTotal() | number: '1.2-2' : locale() }}</span>
           </div>
-          <div class="row discount">
-            <span class="lbl">{{ 'order_builder.discount' | translate }}</span>
-            <span class="v">−{{ discountTotal() | number: '1.2-2' : locale() }}</span>
-          </div>
+          <!-- A zero line-discount row says nothing beside the host's own discount rows. -->
+          @if (discountTotal() > 0 || shownDiscounts().length === 0) {
+            <div class="row discount lines">
+              <span class="lbl">{{ 'order_builder.discount' | translate }}</span>
+              <span class="v">−{{ discountTotal() | number: '1.2-2' : locale() }}</span>
+            </div>
+          }
           @for (discount of shownDiscounts(); track $index) {
             <div class="row discount promotion">
               <span class="lbl" [title]="discount.label">{{ discount.label }}</span>
