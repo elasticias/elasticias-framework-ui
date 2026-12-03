@@ -193,6 +193,10 @@ export class EfPdfPreviewComponent {
     const url = phone
       ? `https://wa.me/${phone}?text=${msg}`
       : `https://wa.me/?text=${msg}`;
-    window.open(url, '_blank');
+    // A third-party page: without noopener it gets window.opener and could
+    // navigate this tab (reverse tabnabbing), and noreferrer keeps the ERP
+    // URL out of its logs. The return value is unused, so the null that
+    // noopener makes window.open return changes nothing.
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 }

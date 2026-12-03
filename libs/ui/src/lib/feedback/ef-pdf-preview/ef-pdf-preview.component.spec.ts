@@ -73,4 +73,10 @@ describe('EfPdfPreviewComponent (WhatsApp fallback)', () => {
     // lets the user choose the chat.
     expect(share('0612345678')).toBe('https://wa.me/?text=BL-0042.pdf');
   });
+
+  it('opens wa.me without giving it window.opener or the referrer', () => {
+    share('+212612345678');
+    expect(openSpy.mock.calls[0][1]).toBe('_blank');
+    expect(openSpy.mock.calls[0][2]).toBe('noopener,noreferrer');
+  });
 });
