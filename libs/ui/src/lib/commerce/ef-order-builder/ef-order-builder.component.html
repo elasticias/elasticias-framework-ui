@@ -345,7 +345,8 @@
     <!-- CONTEXT RAIL (1/3) -->
     <aside class="ob-rail">
       <!-- Totaux (top) -->
-      <ef-card titleKey="order_builder.totals" [meta]="currency()">
+      <!-- overflowVisible: the phone drawer is a fixed-height grid, where a card that clips its overflow is shrunk to its head. -->
+      <ef-card titleKey="order_builder.totals" [meta]="currency()" overflowVisible>
         <div class="ob-totals">
           <div class="row">
             <span class="lbl">{{ 'order_builder.gross' | translate }}</span>
@@ -355,6 +356,12 @@
             <span class="lbl">{{ 'order_builder.discount' | translate }}</span>
             <span class="v">−{{ discountTotal() | number: '1.2-2' : locale() }}</span>
           </div>
+          @for (discount of shownDiscounts(); track $index) {
+            <div class="row discount promotion">
+              <span class="lbl" [title]="discount.label">{{ discount.label }}</span>
+              <span class="v">−{{ discount.amount | number: '1.2-2' : locale() }}</span>
+            </div>
+          }
           <div class="row">
             <span class="lbl">{{ 'order_builder.tax' | translate }}</span>
             <span class="v">{{ tvaTotal() | number: '1.2-2' : locale() }}</span>

@@ -241,6 +241,37 @@ describe('EfOrderBuilderComponent (delivery amount)', () => {
     expect(c.finalTotal()).toBe(80);
   });
 
+  it('a host discount (a checkout promotion) is its own row, after the line discounts, and comes off the total', () => {
+    const fixture = buildWithLine(30);
+    fixture.componentRef.setInput('discounts', [{ label: 'Remise (CANDYLAND20)', amount: 10 }]);
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(c.finalTotal()).toBe(70);
+    const row = el.querySelector('.ob-totals .row.promotion');
+    expect(row!.querySelector('.lbl')!.textContent!.trim()).toBe('Remise (CANDYLAND20)');
+    expect(row!.querySelector('.v')!.textContent!.trim()).toBe('−10,00');
+    const rows = Array.from(el.querySelectorAll('.ob-totals > .row'));
+    expect(rows.indexOf(row!)).toBe(2);
+    // Gross − line discounts − promotion + tax + fee: the rows add up to the grand total.
+    expect(c.grossTotal() - c.discountTotal() - 10 + c.tvaTotal() + c.shippingTotal()).toBe(c.finalTotal());
+
+    const exported = c.exportOrder();
+    expect(exported.discountTotal).toBe(10);
+    expect(exported.finalTotal).toBe(70);
+  });
+
+  it('no host discount, no promotion row and the total is unchanged', () => {
+    const fixture = buildWithLine(30);
+    fixture.componentRef.setInput('discounts', [{ label: 'Livraison seule', amount: 0 }]);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ob-totals .row.promotion')).toBeNull();
+    expect(fixture.componentInstance.finalTotal()).toBe(80);
+    expect(fixture.componentInstance.exportOrder().finalTotal).toBe(80);
+  });
+
   it('shipping row hidden at 0 and shown at 30', () => {
     const fixture = buildWithLine();
     const el = fixture.nativeElement as HTMLElement;

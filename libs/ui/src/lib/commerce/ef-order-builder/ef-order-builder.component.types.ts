@@ -99,6 +99,19 @@ export interface EfOrderRecipient {
  * A text the builder shows for a line instead of, or under, its description
  * (`lineName`, `lineCaption`). Display only: nothing it returns is saved.
  */
+/**
+ * A discount the host already applied to the order as a whole, such as a
+ * checkout promotion frozen on a shop order ("Remise (CANDYLAND20)"). The
+ * builder shows it as its own totals row and takes it off the grand total;
+ * it never touches the lines.
+ */
+export interface OrderBuilderDiscount {
+  /** The row's text, already translated by the host. */
+  label: string;
+  /** The amount off, in the order's currency; a row of 0 or less is not shown. */
+  amount: number;
+}
+
 export type EfOrderLineText = (line: OrderLineItem) => string | null | undefined;
 
 /**
