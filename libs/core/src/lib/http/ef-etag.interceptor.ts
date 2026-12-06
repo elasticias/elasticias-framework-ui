@@ -33,6 +33,9 @@ export class EfETagStore {
 
 const WRITES = new Set(['PUT', 'PATCH', 'DELETE']);
 
+/** A record version tag (`"7"`, or `W/"7"` after a compressing proxy); any other ETag is not ours to echo. */
+const VERSION_TAG = /^(W\/)?"\d+"$/;
+
 /**
  * HTTP conditional requests for versioned records (ADR-074, RFC 9110 §13),
  * with no code in screens or generated clients:
@@ -41,7 +44,9 @@ const WRITES = new Set(['PUT', 'PATCH', 'DELETE']);
  * - a `PUT`, `PATCH` or `DELETE` to the same URL sends it as `If-Match`,
  *   unless the caller set one;
  * - a successful save that returns the new `ETag` replaces it, so the next
- *   save from the same screen matches; a successful `DELETE` forgets it.
+ *   save from the same screen matches; a save that returns none, or a
+ *   successful `DELETE`, forgets it (the server still guards the write);
+ * - only version tags (`"7"`, `W/"7"`) are kept, never another ETag.
  *
  * A save refused because the record changed meanwhile comes back as
  * `412 Precondition Failed` with rule code `BR_FW_0001`, which
@@ -66,11 +71,14 @@ export class EfETagInterceptor implements HttpInterceptor {
         return next.handle(outgoing).pipe(
             tap(event => {
                 if (!(event instanceof HttpResponse) || !event.ok) return;
+                if (request.method !== 'GET' && !isWrite) return;
                 const etag = event.headers.get('ETag');
-                if (request.method === 'DELETE') {
+                if (request.method !== 'DELETE' && etag && VERSION_TAG.test(etag.trim())) {
+                    this.store.set(request.url, etag.trim());
+                } else {
+                    // Deleted, unversioned, or a save that did not report its new version: the
+                    // old tag is stale now, and echoing it would refuse the user's next save.
                     this.store.forget(request.url);
-                } else if (etag && (request.method === 'GET' || isWrite)) {
-                    this.store.set(request.url, etag);
                 }
             }),
         );

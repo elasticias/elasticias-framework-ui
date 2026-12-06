@@ -33,7 +33,31 @@ describe('EfETagInterceptor', () => {
         http.put('/api/Products/1', {}).subscribe();
         const again = backend.expectOne('/api/Products/1');
         expect(again.request.headers.get('If-Match')).toBe('"4"');
-        again.flush(null);
+        again.flush(null, { headers: { ETag: 'W/"5"' } });
+
+        http.put('/api/Products/1', {}).subscribe();
+        const weak = backend.expectOne('/api/Products/1');
+        expect(weak.request.headers.get('If-Match')).toBe('W/"5"');
+        weak.flush(null);
+    });
+
+    it('forgets the tag after a save that reports no new version, so the next save is not refused', () => {
+        http.get('/api/Clients/3').subscribe();
+        backend.expectOne('/api/Clients/3').flush({}, { headers: { ETag: '"1"' } });
+
+        http.put('/api/Clients/3', {}).subscribe();
+        backend.expectOne('/api/Clients/3').flush(null);
+
+        http.put('/api/Clients/3', {}).subscribe();
+        expect(backend.expectOne('/api/Clients/3').request.headers.has('If-Match')).toBe(false);
+    });
+
+    it('never keeps an ETag that is not a version', () => {
+        http.get('/api/Files/logo').subscribe();
+        backend.expectOne('/api/Files/logo').flush({}, { headers: { ETag: '"d41d8cd98f00"' } });
+
+        http.put('/api/Files/logo', {}).subscribe();
+        expect(backend.expectOne('/api/Files/logo').request.headers.has('If-Match')).toBe(false);
     });
 
     it('sends nothing for a resource it never read, and keeps a caller If-Match', () => {
