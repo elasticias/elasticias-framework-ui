@@ -18,6 +18,13 @@ import { ViewModelEntity } from '../../entities/view-model.entity';
 import { AUDIT_HISTORY_SERVICE } from '../../services/audit-history.service';
 
 /**
+ * The framework's rule code for a save refused because the record changed
+ * since it was loaded (ADR-074). Every V2 detail screen offers a reload for
+ * it without any config; apps translate the key once.
+ */
+export const STALE_RECORD_RULE_CODE = 'BR_FW_0001';
+
+/**
  * Signal-first counterpart to {@link AbstractDetailScreenComponent}.
  *
  * Same business mechanism as v1 but signal-based and zoneless-friendly:
@@ -56,6 +63,7 @@ import { AUDIT_HISTORY_SERVICE } from '../../services/audit-history.service';
  * }
  * ```
  */
+
 @Component({ template: '', standalone: true })
 export abstract class AbstractDetailScreenV2<TItem extends object = any>
     extends AbstractScreenComponent
@@ -432,7 +440,9 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
 
     /**
      * True when a failed save means the record changed since it was loaded:
-     * a refusal whose `ruleCode` is in the config's `STALE_RULE_CODES`. A bare
+     * a refusal whose `ruleCode` is the framework's `BR_FW_0001` (any record
+     * saved with a revision guard, ADR-074) or is in the config's
+     * `STALE_RULE_CODES` (a module's own code, e.g. `BR_SO_0123`). A bare
      * 409 is a duplicate (e.g. a slug already taken), not a stale record, so
      * it never offers a reload. Only a refusal
      * the app's interceptor already toasted counts, so the user is never
@@ -442,8 +452,10 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
         if (!isServerReported(error)) return false;
         const problem = extractProblem(error);
         if (!problem) return false;
+        if (!problem.ruleCode) return false;
+        if (problem.ruleCode === STALE_RECORD_RULE_CODE) return true;
         const codes = this.getConfig()?.STALE_RULE_CODES ?? [];
-        return !!problem.ruleCode && codes.includes(problem.ruleCode);
+        return codes.includes(problem.ruleCode);
     }
 
     /**
