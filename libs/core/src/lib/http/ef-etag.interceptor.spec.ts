@@ -97,4 +97,25 @@ describe('EfETagInterceptor', () => {
         expect(backend.expectOne('/api/clients/7').request.headers.get('If-Match')).toBe('"3"');
         expect(TestBed.inject(EfETagStore).get('/api/clients/70')).toBeUndefined();
     });
+
+    it('never keeps a sub-resource answer, so toggling twice around a parent save is not refused', () => {
+        http.put('/api/clients/8/activation', {}).subscribe();
+        backend.expectOne('/api/clients/8/activation').flush(null, { headers: { ETag: '"1"' } });
+
+        http.put('/api/clients/8/activation', {}).subscribe();
+        expect(backend.expectOne('/api/clients/8/activation').request.headers.has('If-Match')).toBe(false);
+    });
+
+    it('gives a POST or DELETE sub-resource version to the open record', () => {
+        http.get('/api/tenant-profile').subscribe();
+        backend.expectOne('/api/tenant-profile').flush({}, { headers: { ETag: '"4"' } });
+
+        http.post('/api/tenant-profile/logo', {}).subscribe();
+        backend.expectOne('/api/tenant-profile/logo').flush({}, { headers: { ETag: '"5"' } });
+        http.delete('/api/tenant-profile/logo').subscribe();
+        backend.expectOne('/api/tenant-profile/logo').flush(null, { headers: { ETag: '"6"' } });
+
+        http.put('/api/tenant-profile', {}).subscribe();
+        expect(backend.expectOne('/api/tenant-profile').request.headers.get('If-Match')).toBe('"6"');
+    });
 });

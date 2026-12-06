@@ -20,6 +20,10 @@ export class EfETagStore {
         this.tags.set(EfETagStore.key(url), etag);
     }
 
+    has(url: string): boolean {
+        return this.tags.has(EfETagStore.key(url));
+    }
+
     forget(url: string): void {
         this.tags.delete(EfETagStore.key(url));
     }
@@ -60,9 +64,11 @@ const VERSION_TAG = /^(W\/)?"\d+"$/;
  *   save from the same screen matches; a save that returns none, or a
  *   successful `DELETE`, forgets it (the server still guards the write);
  * - only version tags (`"7"`, `W/"7"`) are kept, never another ETag;
- * - a write to a sub-resource (`PUT /api/clients/1/activation`) that reports
- *   a new version also updates the record's tag (`/api/clients/1`); one that
- *   reports none (it did not touch the version) leaves the record's tag alone.
+ * - a write (POST, PUT, PATCH, DELETE) to a sub-resource (`PUT /api/clients/1/activation`,
+ *   `POST /api/tenant-profile/logo`) that reports a new version updates the
+ *   record's tag (`/api/clients/1`); one that reports none leaves it alone;
+ * - a write never creates a tag: only a GET does, so a sub-resource's own
+ *   answer is not sent back as `If-Match` on its next write.
  *
  * A save refused because the record changed meanwhile comes back as
  * `412 Precondition Failed` with rule code `BR_FW_0001`, which
@@ -87,16 +93,26 @@ export class EfETagInterceptor implements HttpInterceptor {
         return next.handle(outgoing).pipe(
             tap(event => {
                 if (!(event instanceof HttpResponse) || !event.ok) return;
-                if (request.method !== 'GET' && !isWrite) return;
-                const etag = event.headers.get('ETag')?.trim();
-                if (request.method !== 'DELETE' && etag && VERSION_TAG.test(etag)) {
-                    this.store.set(request.url, etag);
-                    if (isWrite) this.store.setParents(request.url, etag);
-                } else {
-                    // Deleted, unversioned, or a save that did not report its new version: the
-                    // old tag is stale now, and echoing it would refuse the user's next save.
-                    this.store.forget(request.url);
+                const header = event.headers.get('ETag')?.trim();
+                const etag = header && VERSION_TAG.test(header) ? header : undefined;
+                if (request.method === 'GET') {
+                    if (etag) this.store.set(request.url, etag);
+                    else this.store.forget(request.url);
+                    return;
                 }
+                if (!isWrite && request.method !== 'POST') return;
+                // A write only refreshes a tag a GET created: a sub-resource's own answer
+                // (PUT /activation) is never kept, or the next write there would send it as
+                // If-Match long after the record moved on.
+                if (request.method === 'DELETE') this.store.forget(request.url);
+                else if (this.store.has(request.url)) {
+                    // A save that did not report its new version leaves the old tag stale;
+                    // echoing it would refuse the user's next save.
+                    if (etag) this.store.set(request.url, etag);
+                    else this.store.forget(request.url);
+                }
+                // POST /logo, DELETE /variants/3 or PUT /activation that raised the record's version.
+                if (etag) this.store.setParents(request.url, etag);
             }),
         );
     }
