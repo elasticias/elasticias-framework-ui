@@ -83,4 +83,18 @@ describe('EfETagInterceptor', () => {
         backend.expectOne('/api/Pages/5').flush(null);
         expect(store.get('/api/Pages/5')).toBeUndefined();
     });
+
+    it('updates the record tag after a versioned sub-resource write, and keeps it after an unversioned one', () => {
+        http.get('/api/clients/7').subscribe();
+        backend.expectOne('/api/clients/7').flush({}, { headers: { ETag: '"2"' } });
+
+        http.post('/api/clients/7/image', {}).subscribe();
+        backend.expectOne('/api/clients/7/image').flush(null);
+        http.put('/api/clients/7/activation', {}).subscribe();
+        backend.expectOne('/api/clients/7/activation').flush(null, { headers: { ETag: '"3"' } });
+
+        http.put('/api/clients/7', {}).subscribe();
+        expect(backend.expectOne('/api/clients/7').request.headers.get('If-Match')).toBe('"3"');
+        expect(TestBed.inject(EfETagStore).get('/api/clients/70')).toBeUndefined();
+    });
 });

@@ -24,6 +24,19 @@ export class EfETagStore {
         this.tags.delete(EfETagStore.key(url));
     }
 
+    /**
+     * Sets the tag of every remembered resource that `url` is a sub-resource of
+     * (`/api/clients/1` for `/api/clients/1/activation`): a versioned write on a
+     * sub-resource raised the record's version, and the open form's next save
+     * must send the new one.
+     */
+    setParents(url: string, etag: string): void {
+        const key = EfETagStore.key(url);
+        for (const parent of this.tags.keys()) {
+            if (key.startsWith(parent + '/')) this.tags.set(parent, etag);
+        }
+    }
+
     /** The path without query or fragment: `GET /api/x/1?culture=fr` and `PUT /api/x/1` are one resource. */
     static key(url: string): string {
         const cut = url.search(/[?#]/);
@@ -46,7 +59,10 @@ const VERSION_TAG = /^(W\/)?"\d+"$/;
  * - a successful save that returns the new `ETag` replaces it, so the next
  *   save from the same screen matches; a save that returns none, or a
  *   successful `DELETE`, forgets it (the server still guards the write);
- * - only version tags (`"7"`, `W/"7"`) are kept, never another ETag.
+ * - only version tags (`"7"`, `W/"7"`) are kept, never another ETag;
+ * - a write to a sub-resource (`PUT /api/clients/1/activation`) that reports
+ *   a new version also updates the record's tag (`/api/clients/1`); one that
+ *   reports none (it did not touch the version) leaves the record's tag alone.
  *
  * A save refused because the record changed meanwhile comes back as
  * `412 Precondition Failed` with rule code `BR_FW_0001`, which
@@ -72,9 +88,10 @@ export class EfETagInterceptor implements HttpInterceptor {
             tap(event => {
                 if (!(event instanceof HttpResponse) || !event.ok) return;
                 if (request.method !== 'GET' && !isWrite) return;
-                const etag = event.headers.get('ETag');
-                if (request.method !== 'DELETE' && etag && VERSION_TAG.test(etag.trim())) {
-                    this.store.set(request.url, etag.trim());
+                const etag = event.headers.get('ETag')?.trim();
+                if (request.method !== 'DELETE' && etag && VERSION_TAG.test(etag)) {
+                    this.store.set(request.url, etag);
+                    if (isWrite) this.store.setParents(request.url, etag);
                 } else {
                     // Deleted, unversioned, or a save that did not report its new version: the
                     // old tag is stale now, and echoing it would refuse the user's next save.
