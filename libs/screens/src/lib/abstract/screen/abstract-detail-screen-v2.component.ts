@@ -10,12 +10,19 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Location } from '@angular/common';
 import { Subscription, distinctUntilChanged, map, merge } from 'rxjs';
-import { EfShortcutService, extractProblem, isServerReported } from '@elasticias/core';
+import { EfETagStore, EfShortcutService, extractProblem, isServerReported } from '@elasticias/core';
 import { AbstractScreenComponent } from './abstract-screen.component';
 import { ScreenStateEnum } from '../../config/screen-state.enum';
 import { EfDetailToolbarAction } from '../../entities/detail-toolbar-action.entity';
 import { ViewModelEntity } from '../../entities/view-model.entity';
 import { AUDIT_HISTORY_SERVICE } from '../../services/audit-history.service';
+
+/**
+ * The framework's rule code for a save refused because the record changed
+ * since it was loaded (ADR-074). Every V2 detail screen offers a reload for
+ * it without any config; apps translate the key once.
+ */
+export const STALE_RECORD_RULE_CODE = 'BR_FW_0001';
 
 /**
  * Signal-first counterpart to {@link AbstractDetailScreenComponent}.
@@ -56,6 +63,7 @@ import { AUDIT_HISTORY_SERVICE } from '../../services/audit-history.service';
  * }
  * ```
  */
+
 @Component({ template: '', standalone: true })
 export abstract class AbstractDetailScreenV2<TItem extends object = any>
     extends AbstractScreenComponent
@@ -67,6 +75,7 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
     private readonly destroyRef = inject(DestroyRef);
     private readonly auditHistoryService = inject(AUDIT_HISTORY_SERVICE, { optional: true });
     private readonly shortcuts = inject(EfShortcutService);
+    private readonly etags = inject(EfETagStore, { optional: true });
 
     /** The in-flight entity / history requests. A newer load drops the
      *  older one, so a slow response for an id the screen has moved off
@@ -92,7 +101,18 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
         this.destroyRef.onDestroy(() => {
             this.loadSub?.unsubscribe();
             this.auditSub?.unsubscribe();
+            this.etags?.clear();
         });
+        // ADR-074: the version this form saves under is the one its own load
+        // read. Every load the screen makes (first, reload after a refused save,
+        // reload after save, a subclass's override called from anywhere) clears
+        // the remembered tags first, so its GET sets the current one; any other
+        // GET of the record leaves that tag alone.
+        const load = this.loadData;
+        this.loadData = (...args: unknown[]) => {
+            this.etags?.clear();
+            return (load as (...a: unknown[]) => void).apply(this, args);
+        };
         // Every detail screen inherits mod+s with no per-screen wiring, and
         // it doubles as the fix for the browser's own Save Page dialog
         // otherwise popping up on top of it.
@@ -420,19 +440,31 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
             },
             error: (response: any) => {
                 this.loading.set(false);
-                if (response?.errors) {
-                    this.setServerErrors(response.errors);
-                    this.setFormErrors(response.errors);
-                    this.onSaveError(response.errors);
-                }
-                if (!isCreate && this.isStaleSave(response)) this.offerStaleReload();
+                this.handleSaveFailure(response, isCreate);
             },
         });
     }
 
     /**
+     * What a failed save does: per-field server errors onto the form, and a
+     * reload offer when the record changed meanwhile (412, ADR-074). A screen
+     * that overrides `save()` (a singleton such as the tenant profile) calls
+     * it from its own error callback so it behaves like every other screen.
+     */
+    protected handleSaveFailure(response: any, isCreate = false): void {
+        if (response?.errors) {
+            this.setServerErrors(response.errors);
+            this.setFormErrors(response.errors);
+            this.onSaveError(response.errors);
+        }
+        if (!isCreate && this.isStaleSave(response)) this.offerStaleReload();
+    }
+
+    /**
      * True when a failed save means the record changed since it was loaded:
-     * a refusal whose `ruleCode` is in the config's `STALE_RULE_CODES`. A bare
+     * a `412 Precondition Failed` or the framework's `BR_FW_0001` (a record
+     * saved with an `If-Match` version, ADR-074), or a rule code in the config's
+     * `STALE_RULE_CODES` (a module's own code, e.g. `BR_SO_0123`). A bare
      * 409 is a duplicate (e.g. a slug already taken), not a stale record, so
      * it never offers a reload. Only a refusal
      * the app's interceptor already toasted counts, so the user is never
@@ -442,8 +474,11 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
         if (!isServerReported(error)) return false;
         const problem = extractProblem(error);
         if (!problem) return false;
+        // 412: the If-Match version no longer matches (ADR-074, RFC 9110).
+        if (problem.status === 412 || problem.ruleCode === STALE_RECORD_RULE_CODE) return true;
+        if (!problem.ruleCode) return false;
         const codes = this.getConfig()?.STALE_RULE_CODES ?? [];
-        return !!problem.ruleCode && codes.includes(problem.ruleCode);
+        return codes.includes(problem.ruleCode);
     }
 
     /**

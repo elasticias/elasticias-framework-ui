@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
-import { CacheService, ConfirmDialogService, ToastService } from '@elasticias/core';
+import { CacheService, ConfirmDialogService, EfETagStore, ToastService } from '@elasticias/core';
 import { Permissions } from '@elasticias/types';
 import { StorageUtils } from '@elasticias/utils';
 import { AbstractDetailScreenV2 } from './abstract-detail-screen-v2.component';
@@ -549,6 +549,25 @@ describe('AbstractDetailScreenV2 route changes on a reused instance', () => {
     expect(screen.entity().name).toBe('source');
   });
 
+  it('clears the remembered ETags before each of its own loads, so its GET takes the current version', async () => {
+    const screen = await open({ id: 'A' }, {});
+    const clear = vi.spyOn(TestBed.inject(EfETagStore), 'clear');
+
+    screen.loadData();
+
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(client.gets.length).toBe(2);
+  });
+
+  it('clears the remembered ETags when it closes', async () => {
+    await open({ id: 'A' }, {});
+    const clear = vi.spyOn(TestBed.inject(EfETagStore), 'clear');
+
+    fixture.destroy();
+
+    expect(clear).toHaveBeenCalled();
+  });
+
   it('drops a load still in flight when the screen is destroyed', async () => {
     const screen = await open({ id: 'SRC' }, {});
     const afterLoad = vi.spyOn(screen as any, 'afterLoad');
@@ -626,6 +645,17 @@ describe('AbstractDetailScreenV2 stale save', () => {
     }
   }
 
+  class SingletonStaleScreen extends AbstractDetailScreenV2<{ id: string }> {
+    protected override getConfig() {
+      return DefaultConfig;
+    }
+    override save(): void {
+      this.serviceInstance.update(this.entityId(), this.entity()).subscribe({
+        error: (err: unknown) => this.handleSaveFailure(err),
+      });
+    }
+  }
+
   async function create<T extends AbstractDetailScreenV2>(cls: new () => T, mode: 'edit' | 'new' = 'edit') {
     sessionStorage.clear();
     localStorage.clear();
@@ -680,6 +710,34 @@ describe('AbstractDetailScreenV2 stale save', () => {
     expect(stale.gets).toBe(before);
     confirmSpy.mock.calls[0][0].accept();
     expect(stale.gets).toBe(before + 1);
+  });
+
+  it('offers a reload for a 412 without any config', async () => {
+    const { screen, stale } = await create(DefaultStaleScreen);
+    stale.failWith = problem(412, 'BR_FW_0001');
+    screen.save();
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers a reload for a bare 412 too', async () => {
+    const { screen, stale } = await create(DefaultStaleScreen);
+    stale.failWith = problem(412);
+    screen.save();
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers a reload from a screen that overrides save() and calls handleSaveFailure', async () => {
+    const { screen, stale } = await create(SingletonStaleScreen);
+    stale.failWith = problem(412, 'BR_FW_0001');
+    screen.save();
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers a reload for a 412 beside a module code', async () => {
+    const { screen, stale } = await create(StaleScreen);
+    stale.failWith = problem(412, 'BR_FW_0001');
+    screen.save();
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
   });
 
   it('a 409 duplicate is not offered a reload', async () => {
