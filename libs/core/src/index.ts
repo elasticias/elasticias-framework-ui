@@ -21,6 +21,7 @@ export type { ScreenGuardConfig } from './lib/guards/screen.guard';
 
 // Server errors
 export { isServerReported, extractProblem, EF_SERVER_REPORTED_STATUSES } from './lib/errors/server-error';
+export { EfETagInterceptor, EfETagStore } from './lib/http/ef-etag.interceptor';
 export type { EfProblem } from './lib/errors/server-error';
 
 // Theme

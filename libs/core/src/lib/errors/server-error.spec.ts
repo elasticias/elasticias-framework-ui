@@ -26,7 +26,7 @@ describe('isServerReported', () => {
     });
 
     it('recognises an HttpErrorResponse for the statuses the interceptor toasts', () => {
-        for (const status of [400, 403, 404, 409, 422, 500]) {
+        for (const status of [400, 403, 404, 409, 412, 422, 500]) {
             expect(isServerReported(new HttpErrorResponse({ status }))).toBe(true);
         }
     });

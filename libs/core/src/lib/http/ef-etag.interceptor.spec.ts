@@ -1,0 +1,62 @@
+import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { EfETagInterceptor, EfETagStore } from './ef-etag.interceptor';
+
+describe('EfETagInterceptor', () => {
+    let http: HttpClient;
+    let backend: HttpTestingController;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [
+                provideHttpClient(withInterceptorsFromDi()),
+                provideHttpClientTesting(),
+                { provide: HTTP_INTERCEPTORS, useClass: EfETagInterceptor, multi: true },
+            ],
+        });
+        http = TestBed.inject(HttpClient);
+        backend = TestBed.inject(HttpTestingController);
+    });
+
+    afterEach(() => backend.verify());
+
+    it('sends the ETag of the last GET as If-Match on a save to the same resource', () => {
+        http.get('/api/Products/1?culture=fr').subscribe();
+        backend.expectOne('/api/Products/1?culture=fr').flush({}, { headers: { ETag: '"3"' } });
+
+        http.put('/api/Products/1', {}).subscribe();
+        const save = backend.expectOne('/api/Products/1');
+        expect(save.request.headers.get('If-Match')).toBe('"3"');
+        save.flush(null, { headers: { ETag: '"4"' } });
+
+        http.put('/api/Products/1', {}).subscribe();
+        const again = backend.expectOne('/api/Products/1');
+        expect(again.request.headers.get('If-Match')).toBe('"4"');
+        again.flush(null);
+    });
+
+    it('sends nothing for a resource it never read, and keeps a caller If-Match', () => {
+        http.put('/api/Products/9', {}).subscribe();
+        expect(backend.expectOne('/api/Products/9').request.headers.has('If-Match')).toBe(false);
+
+        http.get('/api/Products/2').subscribe();
+        backend.expectOne('/api/Products/2').flush({}, { headers: { ETag: '"1"' } });
+        http.put('/api/Products/2', {}, { headers: { 'If-Match': '"7"' } }).subscribe();
+        expect(backend.expectOne('/api/Products/2').request.headers.get('If-Match')).toBe('"7"');
+    });
+
+    it('keeps the old tag after a refused save, and forgets it after a delete', () => {
+        const store = TestBed.inject(EfETagStore);
+        http.get('/api/Pages/5').subscribe();
+        backend.expectOne('/api/Pages/5').flush({}, { headers: { ETag: '"2"' } });
+
+        http.put('/api/Pages/5', {}).subscribe({ error: () => undefined });
+        backend.expectOne('/api/Pages/5').flush({ ruleCode: 'BR_FW_0001' }, { status: 412, statusText: 'Precondition Failed' });
+        expect(store.get('/api/Pages/5')).toBe('"2"');
+
+        http.delete('/api/Pages/5').subscribe();
+        backend.expectOne('/api/Pages/5').flush(null);
+        expect(store.get('/api/Pages/5')).toBeUndefined();
+    });
+});

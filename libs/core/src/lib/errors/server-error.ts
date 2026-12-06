@@ -2,7 +2,7 @@
  * Reading a server refusal the same way everywhere.
  *
  * An app's HTTP interceptor toasts the refusals it understands (a 400, 403,
- * 404, 409, 422 or 500) and rethrows. What a subscriber then receives depends
+ * 404, 409, 412, 422 or 500) and rethrows. What a subscriber then receives depends
  * on the chain: the parsed `application/problem+json` object (400/409/422),
  * the raw `HttpErrorResponse`, or the exception an NSwag-generated client
  * wraps it in (`ApiException` / `SwaggerException`, which carries `status`,
@@ -20,7 +20,7 @@
  */
 
 /** Statuses an Elastic interceptor already shows a toast for. */
-export const EF_SERVER_REPORTED_STATUSES: ReadonlyArray<number> = [400, 403, 404, 409, 422, 500];
+export const EF_SERVER_REPORTED_STATUSES: ReadonlyArray<number> = [400, 403, 404, 409, 412, 422, 500];
 
 /** The part of an RFC 9457 problem a screen reads. */
 export interface EfProblem {

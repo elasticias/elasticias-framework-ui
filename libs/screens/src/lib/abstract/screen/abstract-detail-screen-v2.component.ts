@@ -440,8 +440,8 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
 
     /**
      * True when a failed save means the record changed since it was loaded:
-     * a refusal whose `ruleCode` is the framework's `BR_FW_0001` (any record
-     * saved with a revision guard, ADR-074) or is in the config's
+     * a `412 Precondition Failed` or the framework's `BR_FW_0001` (a record
+     * saved with an `If-Match` version, ADR-074), or a rule code in the config's
      * `STALE_RULE_CODES` (a module's own code, e.g. `BR_SO_0123`). A bare
      * 409 is a duplicate (e.g. a slug already taken), not a stale record, so
      * it never offers a reload. Only a refusal
@@ -452,8 +452,9 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
         if (!isServerReported(error)) return false;
         const problem = extractProblem(error);
         if (!problem) return false;
+        // 412: the If-Match version no longer matches (ADR-074, RFC 9110).
+        if (problem.status === 412 || problem.ruleCode === STALE_RECORD_RULE_CODE) return true;
         if (!problem.ruleCode) return false;
-        if (problem.ruleCode === STALE_RECORD_RULE_CODE) return true;
         const codes = this.getConfig()?.STALE_RULE_CODES ?? [];
         return codes.includes(problem.ruleCode);
     }

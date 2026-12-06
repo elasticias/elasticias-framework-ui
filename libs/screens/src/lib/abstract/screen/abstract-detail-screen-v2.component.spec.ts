@@ -682,16 +682,23 @@ describe('AbstractDetailScreenV2 stale save', () => {
     expect(stale.gets).toBe(before + 1);
   });
 
-  it('offers a reload for the framework stale code without any config', async () => {
+  it('offers a reload for a 412 without any config', async () => {
     const { screen, stale } = await create(DefaultStaleScreen);
-    stale.failWith = problem(422, 'BR_FW_0001');
+    stale.failWith = problem(412, 'BR_FW_0001');
     screen.save();
     expect(confirmSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('offers a reload for the framework stale code beside a module code', async () => {
+  it('offers a reload for a bare 412 too', async () => {
+    const { screen, stale } = await create(DefaultStaleScreen);
+    stale.failWith = problem(412);
+    screen.save();
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers a reload for a 412 beside a module code', async () => {
     const { screen, stale } = await create(StaleScreen);
-    stale.failWith = problem(422, 'BR_FW_0001');
+    stale.failWith = problem(412, 'BR_FW_0001');
     screen.save();
     expect(confirmSpy).toHaveBeenCalledTimes(1);
   });
