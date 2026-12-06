@@ -21,7 +21,7 @@ describe('EfETagInterceptor', () => {
 
     afterEach(() => backend.verify());
 
-    it('sends the ETag of the last GET as If-Match on a save to the same resource', () => {
+    it('sends the ETag of the GET as If-Match on a save to the same resource', () => {
         http.get('/api/Products/1?culture=fr').subscribe();
         backend.expectOne('/api/Products/1?culture=fr').flush({}, { headers: { ETag: '"3"' } });
 
@@ -117,5 +117,30 @@ describe('EfETagInterceptor', () => {
 
         http.put('/api/tenant-profile', {}).subscribe();
         expect(backend.expectOne('/api/tenant-profile').request.headers.get('If-Match')).toBe('"6"');
+    });
+
+    it('keeps the tag the form loaded when another part of the page reads the record again', () => {
+        http.get('/api/Products/1').subscribe();
+        backend.expectOne('/api/Products/1').flush({}, { headers: { ETag: '"3"' } });
+        // A colleague saved; a card re-reads the record to merge one field into the open form.
+        http.get('/api/Products/1').subscribe();
+        backend.expectOne('/api/Products/1').flush({}, { headers: { ETag: '"4"' } });
+
+        // The form still holds the copy it loaded at "3", so the server must refuse its save.
+        http.put('/api/Products/1', {}).subscribe();
+        expect(backend.expectOne('/api/Products/1').request.headers.get('If-Match')).toBe('"3"');
+    });
+
+    it("takes the current tag on the screen's own reload, after clear()", () => {
+        const store = TestBed.inject(EfETagStore);
+        http.get('/api/Products/1').subscribe();
+        backend.expectOne('/api/Products/1').flush({}, { headers: { ETag: '"3"' } });
+
+        store.clear();
+        http.get('/api/Products/1').subscribe();
+        backend.expectOne('/api/Products/1').flush({}, { headers: { ETag: '"4"' } });
+
+        http.put('/api/Products/1', {}).subscribe();
+        expect(backend.expectOne('/api/Products/1').request.headers.get('If-Match')).toBe('"4"');
     });
 });

@@ -29,6 +29,15 @@ export class EfETagStore {
     }
 
     /**
+     * Forgets every tag. A detail screen calls it before each of its own loads
+     * and when it closes: its GET then sets the tag of the copy it shows, which
+     * no other GET may move on afterwards (see {@link EfETagInterceptor}).
+     */
+    clear(): void {
+        this.tags.clear();
+    }
+
+    /**
      * Sets the tag of every remembered resource that `url` is a sub-resource of
      * (`/api/clients/1` for `/api/clients/1/activation`): a versioned write on a
      * sub-resource raised the record's version, and the open form's next save
@@ -57,7 +66,12 @@ const VERSION_TAG = /^(W\/)?"\d+"$/;
  * HTTP conditional requests for versioned records (ADR-074, RFC 9110 §13),
  * with no code in screens or generated clients:
  *
- * - a successful `GET` that returns an `ETag` stores it for that URL;
+ * - a successful `GET` that returns an `ETag` stores it for that URL, unless
+ *   one is stored already: the tag describes the copy the open form loaded, and
+ *   another part of the page re-reading the record (a shell header, a card
+ *   merging one field) must not move it on, or a colleague's save in between
+ *   would be overwritten instead of refused. The detail screen clears the tags
+ *   before each of its own loads, so its reload takes the current one;
  * - a `PUT`, `PATCH` or `DELETE` to the same URL sends it as `If-Match`,
  *   unless the caller set one;
  * - a successful save that returns the new `ETag` replaces it, so the next
@@ -96,8 +110,9 @@ export class EfETagInterceptor implements HttpInterceptor {
                 const header = event.headers.get('ETag')?.trim();
                 const etag = header && VERSION_TAG.test(header) ? header : undefined;
                 if (request.method === 'GET') {
-                    if (etag) this.store.set(request.url, etag);
-                    else this.store.forget(request.url);
+                    // First read wins: only the open screen's own reload (after clear()) replaces it.
+                    if (!etag) this.store.forget(request.url);
+                    else if (!this.store.has(request.url)) this.store.set(request.url, etag);
                     return;
                 }
                 if (!isWrite && request.method !== 'POST') return;

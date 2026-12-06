@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
-import { CacheService, ConfirmDialogService, ToastService } from '@elasticias/core';
+import { CacheService, ConfirmDialogService, EfETagStore, ToastService } from '@elasticias/core';
 import { Permissions } from '@elasticias/types';
 import { StorageUtils } from '@elasticias/utils';
 import { AbstractDetailScreenV2 } from './abstract-detail-screen-v2.component';
@@ -547,6 +547,25 @@ describe('AbstractDetailScreenV2 route changes on a reused instance', () => {
     client.fail(1, { message: 'boom' });
 
     expect(screen.entity().name).toBe('source');
+  });
+
+  it('clears the remembered ETags before each of its own loads, so its GET takes the current version', async () => {
+    const screen = await open({ id: 'A' }, {});
+    const clear = vi.spyOn(TestBed.inject(EfETagStore), 'clear');
+
+    screen.loadData();
+
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(client.gets.length).toBe(2);
+  });
+
+  it('clears the remembered ETags when it closes', async () => {
+    await open({ id: 'A' }, {});
+    const clear = vi.spyOn(TestBed.inject(EfETagStore), 'clear');
+
+    fixture.destroy();
+
+    expect(clear).toHaveBeenCalled();
   });
 
   it('drops a load still in flight when the screen is destroyed', async () => {

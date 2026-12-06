@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Location } from '@angular/common';
 import { Subscription, distinctUntilChanged, map, merge } from 'rxjs';
-import { EfShortcutService, extractProblem, isServerReported } from '@elasticias/core';
+import { EfETagStore, EfShortcutService, extractProblem, isServerReported } from '@elasticias/core';
 import { AbstractScreenComponent } from './abstract-screen.component';
 import { ScreenStateEnum } from '../../config/screen-state.enum';
 import { EfDetailToolbarAction } from '../../entities/detail-toolbar-action.entity';
@@ -75,6 +75,7 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
     private readonly destroyRef = inject(DestroyRef);
     private readonly auditHistoryService = inject(AUDIT_HISTORY_SERVICE, { optional: true });
     private readonly shortcuts = inject(EfShortcutService);
+    private readonly etags = inject(EfETagStore, { optional: true });
 
     /** The in-flight entity / history requests. A newer load drops the
      *  older one, so a slow response for an id the screen has moved off
@@ -100,7 +101,18 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
         this.destroyRef.onDestroy(() => {
             this.loadSub?.unsubscribe();
             this.auditSub?.unsubscribe();
+            this.etags?.clear();
         });
+        // ADR-074: the version this form saves under is the one its own load
+        // read. Every load the screen makes (first, reload after a refused save,
+        // reload after save, a subclass's override called from anywhere) clears
+        // the remembered tags first, so its GET sets the current one; any other
+        // GET of the record leaves that tag alone.
+        const load = this.loadData;
+        this.loadData = (...args: unknown[]) => {
+            this.etags?.clear();
+            return (load as (...a: unknown[]) => void).apply(this, args);
+        };
         // Every detail screen inherits mod+s with no per-screen wiring, and
         // it doubles as the fix for the browser's own Save Page dialog
         // otherwise popping up on top of it.
