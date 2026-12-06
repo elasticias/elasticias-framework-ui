@@ -626,6 +626,17 @@ describe('AbstractDetailScreenV2 stale save', () => {
     }
   }
 
+  class SingletonStaleScreen extends AbstractDetailScreenV2<{ id: string }> {
+    protected override getConfig() {
+      return DefaultConfig;
+    }
+    override save(): void {
+      this.serviceInstance.update(this.entityId(), this.entity()).subscribe({
+        error: (err: unknown) => this.handleSaveFailure(err),
+      });
+    }
+  }
+
   async function create<T extends AbstractDetailScreenV2>(cls: new () => T, mode: 'edit' | 'new' = 'edit') {
     sessionStorage.clear();
     localStorage.clear();
@@ -692,6 +703,13 @@ describe('AbstractDetailScreenV2 stale save', () => {
   it('offers a reload for a bare 412 too', async () => {
     const { screen, stale } = await create(DefaultStaleScreen);
     stale.failWith = problem(412);
+    screen.save();
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers a reload from a screen that overrides save() and calls handleSaveFailure', async () => {
+    const { screen, stale } = await create(SingletonStaleScreen);
+    stale.failWith = problem(412, 'BR_FW_0001');
     screen.save();
     expect(confirmSpy).toHaveBeenCalledTimes(1);
   });

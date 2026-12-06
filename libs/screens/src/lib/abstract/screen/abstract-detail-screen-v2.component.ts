@@ -428,14 +428,24 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
             },
             error: (response: any) => {
                 this.loading.set(false);
-                if (response?.errors) {
-                    this.setServerErrors(response.errors);
-                    this.setFormErrors(response.errors);
-                    this.onSaveError(response.errors);
-                }
-                if (!isCreate && this.isStaleSave(response)) this.offerStaleReload();
+                this.handleSaveFailure(response, isCreate);
             },
         });
+    }
+
+    /**
+     * What a failed save does: per-field server errors onto the form, and a
+     * reload offer when the record changed meanwhile (412, ADR-074). A screen
+     * that overrides `save()` (a singleton such as the tenant profile) calls
+     * it from its own error callback so it behaves like every other screen.
+     */
+    protected handleSaveFailure(response: any, isCreate = false): void {
+        if (response?.errors) {
+            this.setServerErrors(response.errors);
+            this.setFormErrors(response.errors);
+            this.onSaveError(response.errors);
+        }
+        if (!isCreate && this.isStaleSave(response)) this.offerStaleReload();
     }
 
     /**
