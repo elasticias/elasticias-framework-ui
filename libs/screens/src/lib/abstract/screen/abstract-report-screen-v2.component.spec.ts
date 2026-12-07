@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { CacheService, ConfirmDialogService, ToastService } from '@elasticias/core';
+import { CacheService, ConfirmDialogService, EF_BUSINESS_TIME_ZONE, ToastService } from '@elasticias/core';
 import { Permissions } from '@elasticias/types';
 import { CsvUtils, StorageUtils } from '@elasticias/utils';
 import {
@@ -74,6 +74,39 @@ describe('AbstractReportScreenV2', () => {
     expect(r.start.getMonth()).toBe(0);
     expect(r.start.getDate()).toBe(1);
     expect(r.start.getFullYear()).toBe(new Date().getFullYear());
+  });
+
+  it('resolves "today" on the business zone calendar when the app provides one', () => {
+    // 02:00Z on 6 Dec: still the 5th in Quebec, already the 6th in Casablanca.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-06T02:00:00Z'));
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [TestReportScreen],
+        providers: [
+          provideRouter([]),
+          { provide: EF_BUSINESS_TIME_ZONE, useValue: 'Africa/Casablanca' },
+          { provide: FakeReportsClient, useValue: new FakeReportsClient() },
+          { provide: CacheService, useValue: { configure() { /* no-op */ }, getCache: () => null, setCache() { /* no-op */ } } },
+          { provide: ToastService, useValue: { showSuccess() { /* no-op */ }, showError() { /* no-op */ } } },
+          { provide: ConfirmDialogService, useValue: { confirm() { /* no-op */ } } },
+          {
+            provide: SCREEN_REF_DATA_SERVICE,
+            useValue: {
+              getReference: () => signal([]), hasReference: () => false,
+              loadReferenceKeys: async () => { /* no-op */ }, loadStaticRefs: async () => { /* no-op */ },
+              refreshKeys: async () => { /* no-op */ }, invalidateKeys: async () => { /* no-op */ },
+            },
+          },
+        ],
+      });
+      const s = TestBed.createComponent(TestReportScreen).componentInstance;
+      const r = (s as any).rangeFromPreset('today');
+      expect([r.end.getFullYear(), r.end.getMonth() + 1, r.end.getDate()]).toEqual([2026, 12, 6]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('loads every registered widget on init with UTC-normalized dates', () => {

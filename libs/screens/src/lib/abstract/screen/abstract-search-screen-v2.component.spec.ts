@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { Observable, Subject, of, take, throwError } from 'rxjs';
-import { CacheService, ConfirmDialogService, ToastService } from '@elasticias/core';
+import { CacheService, ConfirmDialogService, EF_BUSINESS_TIME_ZONE, ToastService, toUtcDay } from '@elasticias/core';
 import { AbstractSearchScreenV2 } from './abstract-search-screen-v2.component';
 import { ScreenConfig } from '../../config/screen-config';
 import { SCREEN_REF_DATA_SERVICE } from '../../services/screen-reference-data.service';
@@ -344,6 +344,7 @@ describe('AbstractSearchScreenV2', () => {
     function create<T extends AbstractSearchScreenV2<{ id: string }>>(
       type: new (...args: any[]) => T,
       cached: Record<string, unknown> | null,
+      extraProviders: any[] = [],
     ): T {
       TestBed.resetTestingModule();
       sessionStorage.clear();
@@ -352,6 +353,7 @@ describe('AbstractSearchScreenV2', () => {
       TestBed.configureTestingModule({
         imports: [type],
         providers: [
+          ...extraProviders,
           provideRouter([]),
           { provide: FakeSearchClient, useValue: fakeService },
           {
@@ -393,8 +395,8 @@ describe('AbstractSearchScreenV2', () => {
 
     it('sends the window a screen overrides the default with, on first load', () => {
       create(WindowedScreen, null);
-      expect(lastSent().start).toEqual(new Date(2026, 8, 14));
-      expect(lastSent().end).toEqual(new Date(2026, 9, 13));
+      expect(lastSent().start.toISOString()).toBe('2026-09-14T00:00:00.000Z');
+      expect(lastSent().end.toISOString()).toBe('2026-10-13T00:00:00.000Z');
     });
 
     it('sends a picked range', () => {
@@ -402,9 +404,53 @@ describe('AbstractSearchScreenV2', () => {
       const start = new Date(2026, 9, 1);
       const end = new Date(2026, 9, 13);
       s.onDateRangeChange({ start, end, presetKey: 'this_month', labelKey: 'date_preset_this_month', label: '' });
-      expect(lastSent().start).toEqual(start);
-      expect(lastSent().end).toEqual(end);
+      // The picked calendar day goes out as UTC midnight, so toISOString()
+      // carries the day in every browser zone (the API keeps the UTC date).
+      expect(lastSent().start.toISOString()).toBe('2026-10-01T00:00:00.000Z');
+      expect(lastSent().end.toISOString()).toBe('2026-10-13T00:00:00.000Z');
       expect(s.dateRange().presetKey).toBe('this_month');
+      // The screen's own state keeps the local day, for the chip and the cache.
+      expect(s.criteria().start).toEqual(start);
+      expect(s.criteria().end).toEqual(end);
+    });
+
+    it('exports with the same UTC-anchored days the search sent', async () => {
+      const s = create(DefaultRangeScreen, null);
+      s.onDateRangeChange({
+        start: new Date(2026, 9, 1), end: new Date(2026, 9, 13),
+        presetKey: 'custom', label: '',
+      });
+      const rows = (s as any).collectExportRows();
+      const call = fakeService.calls[fakeService.calls.length - 1];
+      call.next({ items: [], totalCount: 0 });
+      await rows;
+      expect(lastSent().start.toISOString()).toBe('2026-10-01T00:00:00.000Z');
+      expect(lastSent().end.toISOString()).toBe('2026-10-13T00:00:00.000Z');
+    });
+
+    describe('business time zone', () => {
+      afterEach(() => vi.useRealTimers());
+
+      // 02:00Z on 6 Dec is 21:00 on 5 Dec in Quebec and 03:00 on 6 Dec in Casablanca.
+      const at = () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-12-06T02:00:00Z'));
+      };
+      const ymd = (d: Date) => [d.getFullYear(), d.getMonth() + 1, d.getDate()];
+
+      it('startOfToday and daysAgo use the provided business zone', () => {
+        at();
+        const s = create(DefaultRangeScreen, null, [{ provide: EF_BUSINESS_TIME_ZONE, useValue: 'Africa/Casablanca' }]);
+        expect(ymd((s as any).startOfToday())).toEqual([2026, 12, 6]);
+        expect(ymd((s as any).daysAgo(6))).toEqual([2026, 11, 30]);
+      });
+
+      it('keeps the browser day when the app provides no zone', () => {
+        at();
+        const s = create(DefaultRangeScreen, null);
+        const now = new Date();
+        expect(ymd((s as any).startOfToday())).toEqual([now.getFullYear(), now.getMonth() + 1, now.getDate()]);
+      });
     });
 
     it('clear() puts the chip back to all time and stops sending the picked dates', () => {
@@ -427,8 +473,8 @@ describe('AbstractSearchScreenV2', () => {
       });
       s.clear();
       expect(s.dateRange().presetKey).toBe('last_30_days');
-      expect(lastSent().start).toEqual(s.dateRange().start);
-      expect(lastSent().end).toEqual(s.dateRange().end);
+      expect(lastSent().start).toEqual(toUtcDay(s.dateRange().start!));
+      expect(lastSent().end).toEqual(toUtcDay(s.dateRange().end!));
     });
 
     it('restores all time on the chip when the cached criteria carry no dates', () => {

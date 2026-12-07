@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { Observable, from, take } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EF_BUSINESS_TIME_ZONE, businessDaysAgo, businessToday, toUtcDay } from '@elasticias/core';
 import type { EfConfirmOptions } from '@elasticias/core';
 import { AbstractScreenComponent } from './abstract-screen.component';
 import { ScreenStateEnum } from '../../config/screen-state.enum';
@@ -96,6 +97,8 @@ export abstract class AbstractSearchScreenV2<TItem = any>
   protected readonly screenState = ScreenStateEnum.SEARCH;
   protected readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+  /** The shop's IANA zone, or undefined for the browser zone. */
+  private readonly businessZone = inject(EF_BUSINESS_TIME_ZONE, { optional: true }) ?? undefined;
 
   /**
    * A delete confirm is loading or open. A second click (or the row
@@ -367,17 +370,32 @@ export abstract class AbstractSearchScreenV2<TItem = any>
     return isNaN(d.getTime()) ? null : d;
   }
 
-  /** Today at 00:00 local time. */
+  /** The business day at 00:00 (browser zone when no `EF_BUSINESS_TIME_ZONE`). */
   protected startOfToday(): Date {
-    const d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return businessToday(this.businessZone);
   }
 
-  /** N days before today, at 00:00 local time. */
+  /** N business days before today, at 00:00. */
   protected daysAgo(n: number): Date {
-    const t = this.startOfToday();
-    t.setDate(t.getDate() - n);
-    return t;
+    return businessDaysAgo(n, this.businessZone);
+  }
+
+  /**
+   * The criteria as sent to the API. The screen keeps the picked days as
+   * local-midnight Dates (the chip, the cache and subclasses read them);
+   * on the wire each is re-anchored to UTC midnight of the same calendar
+   * day, because the client sends `toISOString()` and the backend keeps
+   * only the UTC date part. Without this a browser east of UTC sends 1 Dec
+   * as 30 Nov 23:00Z and the range starts a day early.
+   */
+  private toWireCriteria(criteria: SearchEntity): SearchEntity {
+    const { start, end } = criteria;
+    if (!start && !end) return criteria;
+    const wire = new SearchEntity({});
+    Object.assign(wire, criteria);
+    if (start instanceof Date) wire.start = toUtcDay(start);
+    if (end instanceof Date) wire.end = toUtcDay(end);
+    return wire;
   }
 
   /* ── Filter-bar handlers (DRY) ──────────────────────────────────
@@ -713,7 +731,7 @@ export abstract class AbstractSearchScreenV2<TItem = any>
     // wins, even if an earlier in-flight search resolves later.
     const seq = ++this.searchSeq;
 
-    this.serviceInstance.search(this.criteria()).subscribe({
+    this.serviceInstance.search(this.toWireCriteria(this.criteria())).subscribe({
       next: (result: any) => {
         if (seq !== this.searchSeq) return;
         this.items.set((result?.items ?? []) as TItem[]);
@@ -914,7 +932,7 @@ export abstract class AbstractSearchScreenV2<TItem = any>
     let page = 1;
 
     for (;;) {
-      const criteria = this.cloneCriteria(this.criteria(), { page, pageSize });
+      const criteria = this.toWireCriteria(this.cloneCriteria(this.criteria(), { page, pageSize }));
       const result: any = await new Promise((resolve, reject) =>
         this.serviceInstance
           .search(criteria)
