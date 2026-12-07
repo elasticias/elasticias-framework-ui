@@ -1,3 +1,23 @@
+## 1.0.70 (2026-12-07)
+
+This changelog has no entries for 1.0.60 to 1.0.69, which were tagged without one.
+
+### Added
+
+- **`EF_BUSINESS_TIME_ZONE`** (`@elasticias/core`): optional IANA zone string for the shop's calendar. Default `undefined` means the browser zone, so an app that does not provide it behaves as before. Provide it with `{ provide: EF_BUSINESS_TIME_ZONE, useValue: 'Africa/Casablanca' }`.
+- **`businessToday(zone?)`, `businessDaysAgo(n, zone?)`, `toUtcDay(date)`** (`@elasticias/core`): the zone's calendar day at 00:00 in the browser zone, and the re-anchoring of a picked day to UTC midnight.
+- **`ef-datepicker-advanced`**: `hint` / `hintKey` / `hintParams` now draw a hint line under the field in field mode.
+
+### Fixed
+
+- "Today" and the relative presets (this week, last 30 days) in `AbstractSearchScreenV2`, `AbstractReportScreenV2` and `ef-datepicker-advanced` follow `EF_BUSINESS_TIME_ZONE` instead of the browser day.
+- `AbstractSearchScreenV2` sent the picked range as local midnight, so a browser east of UTC sent 1 Dec as 30 Nov 23:00Z and the range began a day early. The criteria sent to the API (search and export) now carry each picked day as UTC midnight. `criteria()` itself still holds local days, so the chip and the cache are unchanged.
+- `ef-datepicker-advanced` with `valueFormat="local-datetime"` showed a wall time inside a spring-forward gap as the next hour; such a value is now treated as invalid.
+
+### Needs an app change
+
+None. An app that wants the shop's day provides `EF_BUSINESS_TIME_ZONE`. A screen that bypasses `AbstractSearchScreenV2.search()` and sends `criteria().start` or `end` itself should pass them through `toUtcDay`.
+
 ## 1.0.59 (2026-11-16)
 
 This changelog has no entries for 1.0.52 to 1.0.58, which were tagged without one.
