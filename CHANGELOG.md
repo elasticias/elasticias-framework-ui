@@ -1,3 +1,18 @@
+## 1.0.71 (2026-12-07)
+
+### Added
+
+- **`formatBusinessInstant(value, locale, { format, dateOnly }, zone?)`** (`@elasticias/core`): formats a moment like Angular's `DatePipe`, in the business zone. The zone's offset at that instant (DST included) comes from `Intl.DateTimeFormat`, so the usual `DatePipe` formats and locale data apply. No zone, or an unknown one, gives exactly `formatDate` output (the browser zone). A bare `yyyy-MM-dd` string is a day and never shifts; a UTC-midnight day value needs the explicit `dateOnly: true`.
+- **`dateOnly`** on `EfDataCardColumn` and `EfDatatableColumn`: set it on a date column holding a calendar day (not a moment) so it reads as that day for every viewer.
+
+### Fixed
+
+- Instants shown by `ef-data-card` (`date` and `datetime` columns, which covers `addDateColumn` and `addDatetimeColumn`), `ef-datatable`, `ef-version-dialog` (start time) and `ef-email-metrics-card` followed the browser zone, so a Quebec viewer and a Casablanca viewer read different times for one instant. They now follow `EF_BUSINESS_TIME_ZONE` when the app provides it; without it the output is unchanged.
+
+### Needs an app change
+
+None. Mark a date column that holds a calendar day with `dateOnly: true`; a column holding a real moment needs nothing.
+
 ## 1.0.70 (2026-12-07)
 
 This changelog has no entries for 1.0.60 to 1.0.69, which were tagged without one.
