@@ -5,7 +5,7 @@
         <h3 class="ef-email-metrics-card__title">{{ title() }}</h3>
         @if (metrics(); as m) {
           <p class="ef-email-metrics-card__subtitle">
-            {{ m.from | date: 'dd MMM' }} – {{ m.to | date: 'dd MMM yyyy' }}
+            {{ when(m.from, 'dd MMM') }} – {{ when(m.to, 'dd MMM yyyy') }}
           </p>
         }
       </div>
@@ -77,7 +77,7 @@
           </ng-template>
           <ng-template pTemplate="body" let-row>
             <tr>
-              <td class="ef-email-metrics-card__when">{{ row.occurredAt | date: 'dd/MM HH:mm' }}</td>
+              <td class="ef-email-metrics-card__when">{{ when(row.occurredAt, 'dd/MM HH:mm') }}</td>
               <td class="ef-email-metrics-card__recipient">{{ row.recipient }}</td>
               <td>{{ row.category || '—' }}</td>
               <td>

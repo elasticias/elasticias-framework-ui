@@ -92,4 +92,6 @@ export {
     businessToday,
     businessDaysAgo,
     toUtcDay,
+    formatBusinessInstant,
 } from './lib/time/ef-business-time';
+export type { BusinessInstantOptions } from './lib/time/ef-business-time';

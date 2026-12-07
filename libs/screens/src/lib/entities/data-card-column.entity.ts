@@ -137,6 +137,15 @@ export interface EfDataCardColumn {
     /** Date / datetime: pipe format string (default: `'shortDate'` / `'short'`). */
     dateFormat?: string;
 
+    /**
+     * Date / datetime: the value is a calendar day (a UTC-midnight value from
+     * the API), not a moment. It then reads as that day for every viewer and
+     * the business time zone is not applied. Leave unset for a real instant
+     * (created at, paid at), which follows `EF_BUSINESS_TIME_ZONE` when the
+     * app provides it.
+     */
+    dateOnly?: boolean;
+
     /** Money: ISO currency code (default: `'EUR'`). */
     currencyCode?: string;
     /** Money: how the symbol renders (default: `'symbol'`). */

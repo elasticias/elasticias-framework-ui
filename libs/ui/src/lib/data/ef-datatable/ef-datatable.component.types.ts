@@ -50,6 +50,9 @@ export interface EfDatatableColumn {
   /** Date format string for DatePipe (default: 'shortDate') */
   dateFormat?: string;
 
+  /** Date / datetime: the value is a calendar day (UTC midnight), never shifted by a zone. See `formatBusinessInstant`. */
+  dateOnly?: boolean;
+
   /** Currency code for money type (default: 'EUR') */
   currencyCode?: string;
 

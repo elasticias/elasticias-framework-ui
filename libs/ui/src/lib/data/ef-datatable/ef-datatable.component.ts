@@ -10,8 +10,9 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
-import { CommonModule, CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CommonModule, CurrencyPipe, DecimalPipe } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
+import { EF_BUSINESS_TIME_ZONE, formatBusinessInstant } from '@elasticias/core';
 import { Table, TableLazyLoadEvent, TableModule } from 'primeng/table';
 import {
   EfDatatableActions,
@@ -213,7 +214,7 @@ export class EfDatatableComponent implements OnInit {
 
   // Angular pipes for formatting (use app's configured locale)
   private readonly locale = inject(LOCALE_ID);
-  private readonly datePipe = new DatePipe(this.locale);
+  private readonly businessZone = inject(EF_BUSINESS_TIME_ZONE, { optional: true }) ?? undefined;
   private readonly decimalPipe = new DecimalPipe(this.locale);
   private readonly currencyPipe = new CurrencyPipe(this.locale);
 
@@ -326,10 +327,10 @@ export class EfDatatableComponent implements OnInit {
 
     switch (column.type) {
       case 'date':
-        return this.datePipe.transform(value as string | number | Date, column.dateFormat);
+        return formatBusinessInstant(value as string | number | Date, this.locale, { format: column.dateFormat, dateOnly: column.dateOnly }, this.businessZone);
 
       case 'datetime':
-        return this.datePipe.transform(value as string | number | Date, 'short');
+        return formatBusinessInstant(value as string | number | Date, this.locale, { format: 'short', dateOnly: column.dateOnly }, this.businessZone);
 
       case 'number':
         return this.decimalPipe.transform(
