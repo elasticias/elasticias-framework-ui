@@ -10,7 +10,7 @@ describe('ef-business-time', () => {
     });
 
     it('is the zone calendar day, not the browser day (21:00 5 Dec in Quebec is 6 Dec in Casablanca)', () => {
-        // 02:00Z on 6 Dec: 21:00 on 5 Dec in Toronto, 03:00 on 6 Dec in Casablanca (UTC+1).
+        // 02:00Z on 6 Dec: 21:00 on 5 Dec in Toronto, 02:00 on 6 Dec in Casablanca (UTC+0 since 20 Sep 2026; older tzdata still says UTC+1, the day is 6 Dec either way).
         const now = new Date('2026-12-06T02:00:00Z');
         expect(ymd(businessToday('Africa/Casablanca', now))).toEqual([2026, 12, 6]);
         expect(ymd(businessToday('America/Toronto', now))).toEqual([2026, 12, 5]);
@@ -41,12 +41,13 @@ describe('ef-business-time', () => {
     });
 });
 
+// Zones with a stable offset only (Abidjan, Tokyo, Kolkata, Toronto): Casablanca's offset depends on the host's tzdata.
 describe('formatBusinessInstant (run under TZ=America/Toronto, Africa/Casablanca, Asia/Tokyo, UTC)', () => {
     const instant = '2026-12-06T02:30:00Z';
 
     it('reads the instant on the business wall clock whatever the browser zone', () => {
-        expect(formatBusinessInstant(instant, 'en-US', { format: 'd MMM y, HH:mm' }, 'Africa/Casablanca')).toBe('6 Dec 2026, 03:30');
-        expect(formatBusinessInstant(new Date(instant), 'en-US', { format: 'd MMM y, HH:mm' }, 'Africa/Casablanca')).toBe('6 Dec 2026, 03:30');
+        expect(formatBusinessInstant(instant, 'en-US', { format: 'd MMM y, HH:mm' }, 'Africa/Abidjan')).toBe('6 Dec 2026, 02:30');
+        expect(formatBusinessInstant(new Date(instant), 'en-US', { format: 'd MMM y, HH:mm' }, 'Africa/Abidjan')).toBe('6 Dec 2026, 02:30');
         expect(formatBusinessInstant(Date.parse(instant), 'en-US', { format: 'dd/MM/yyyy HH:mm' }, 'America/Toronto')).toBe('05/12/2026 21:30');
         expect(formatBusinessInstant(instant, 'en-US', { format: 'dd/MM/yyyy HH:mm' }, 'Asia/Tokyo')).toBe('06/12/2026 11:30');
     });
