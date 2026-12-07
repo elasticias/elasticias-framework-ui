@@ -85,4 +85,14 @@ describe('ef-status-chip icon', () => {
         expect(el.querySelector('i.pi.pi-times')).not.toBeNull();
         expect(el.querySelector('i.pi.pi-check')).toBeNull();
     });
+
+    it('draws the icon with --ef-chip-icon-color, defaulting to currentColor', async () => {
+        const el = await render({ icon: 'pi-whatsapp' });
+        const rule = Array.from(document.styleSheets)
+            .flatMap(sheet => Array.from(sheet.cssRules))
+            .map(r => r.cssText)
+            .find(t => t.includes('--ef-chip-icon-color'));
+        expect(el.querySelector('i.pi')).not.toBeNull();
+        expect(rule).toContain('currentColor');
+    });
 });

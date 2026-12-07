@@ -95,7 +95,7 @@ describe('ef-pill-group: icons', () => {
   })
   class IconHost {
     items: EfPillItem[] = [
-      { value: 'wa', labelKey: 'WhatsApp', icon: 'pi-whatsapp' },
+      { value: 'wa', labelKey: 'WhatsApp', icon: 'pi-whatsapp', iconColor: '#25D366' },
       { value: 'none', labelKey: 'Autre' },
     ];
   }
@@ -107,6 +107,12 @@ describe('ef-pill-group: icons', () => {
     expect(icon).toBeTruthy();
     expect(icon.getAttribute('aria-hidden')).toBe('true');
     expect(icon.nextElementSibling?.classList.contains('ef-pill__label')).toBe(true);
+  });
+
+  it('passes the item iconColor to the icon as a custom property', () => {
+    const { fixture } = setup(IconHost);
+    const icon = fixture.nativeElement.querySelector('.ef-pill i.pi') as HTMLElement;
+    expect(icon.style.getPropertyValue('--ef-pill-icon-color')).toBe('#25D366');
   });
 
   it('renders no icon element for an item without one', () => {
@@ -124,5 +130,8 @@ describe('ef-pill-group: icons', () => {
     const wrapped = setup(WrapHost);
     const wrapTrack = (wrapped.fixture.nativeElement as HTMLElement).querySelector('.ef-pill-group__track')!;
     expect(wrapTrack.classList.contains('is-wrap')).toBe(true);
+    // The hairline border rule is scoped to the wrap class, so plain groups are unchanged.
+    const rules = Array.from(document.styleSheets).flatMap(sh => Array.from(sh.cssRules)).map(r => r.cssText);
+    expect(rules.some(t => t.includes('.is-wrap') && t.includes('.ef-pill') && t.includes('border'))).toBe(true);
   });
 });

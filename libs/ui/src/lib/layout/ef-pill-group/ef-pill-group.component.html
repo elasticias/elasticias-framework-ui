@@ -17,7 +17,7 @@
         (click)="select(item)"
       >
         @if (item.icon) {
-          <i class="pi ef-pill__icon" [ngClass]="item.icon" aria-hidden="true"></i>
+          <i class="pi ef-pill__icon" [ngClass]="item.icon" [style.--ef-pill-icon-color]="item.iconColor || null" aria-hidden="true"></i>
         }
         <span class="ef-pill__label">{{ item.labelKey | translate }}</span>
         @if (!hideCounts() && item.count !== undefined) {

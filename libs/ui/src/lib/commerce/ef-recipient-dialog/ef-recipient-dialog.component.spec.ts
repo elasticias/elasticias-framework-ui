@@ -269,12 +269,13 @@ describe('EfRecipientDialogComponent', () => {
     it('received_via_pills_carry_the_option_icon', async () => {
         const t = await setup({
             receivedViaOptions: [
-                { code: 'whatsapp', label: 'WhatsApp', icon: 'pi-whatsapp' },
+                { code: 'whatsapp', label: 'WhatsApp', icon: 'pi-whatsapp', iconColor: '#25D366' },
                 { code: 'phone', label: 'Téléphone' },
             ],
         });
         const pills = t.$$('[data-role="received-via"] .ef-pill');
         expect(pills[0].querySelector('i.pi.pi-whatsapp')).toBeTruthy();
+        expect((pills[0].querySelector('i.pi') as HTMLElement).style.getPropertyValue('--ef-pill-icon-color')).toBe('#25D366');
         expect(pills[1].querySelector('i')).toBeNull();
     });
 

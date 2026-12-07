@@ -67,6 +67,19 @@
   scroll-snap-type: none;
 }
 
+/* Wrap mode is a picker (every choice visible), so each pill gets a hairline
+   rule to read as a button. The border is always present, so selecting a
+   pill changes colour only, never size; the selected pill's border matches
+   its fill, leaving no grey ring. Scrolling filter rows are untouched. */
+.ef-pill-group__track.is-wrap .ef-pill {
+  box-sizing: border-box;
+  border: 1px solid var(--rule, var(--rule-soft));
+
+  &.is-active {
+    border-color: var(--ink-active, #0f1115);
+  }
+}
+
 /* Fades say "there is more this way" without occupying layout. They are
    painted only on the edge that actually has hidden content, and are
    inert so they never swallow a tap. */
@@ -161,7 +174,10 @@
   flex: 0 0 auto;
   font-size: 1.1em;
   line-height: 1;
-  color: inherit;
+  /* A brand colour from the item wins in both states; the selected pill's
+     ink fill is dark enough (light theme) or light enough (dark theme) for
+     the brand hues to read on it. */
+  color: var(--ef-pill-icon-color, inherit);
 }
 
 .ef-pill__sep {

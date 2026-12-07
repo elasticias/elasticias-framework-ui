@@ -388,7 +388,7 @@ export class EfRecipientDialogComponent {
     protected readonly staticPayment = computed(() => this.labelOf(this.paymentMethods(), this.value()?.paymentMethod));
     /** "Reçue par" as the design system's pill group; the labels are already resolved from reference data. */
     protected readonly receivedViaPills = computed<EfPillItem[]>(() =>
-        this.receivedViaOptions().map(o => ({ value: o.code, labelKey: o.label, icon: o.icon ?? undefined })),
+        this.receivedViaOptions().map(o => ({ value: o.code, labelKey: o.label, icon: o.icon ?? undefined, iconColor: o.iconColor ?? undefined })),
     );
     protected readonly staticReceivedVia = computed(() =>
         this.labelOf(this.receivedViaOptions(), this.value()?.receivedVia),

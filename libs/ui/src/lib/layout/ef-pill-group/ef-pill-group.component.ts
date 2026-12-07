@@ -37,6 +37,12 @@ export interface EfPillItem<T = string> {
      */
     icon?: string;
 
+    /**
+     * Optional CSS colour for the icon (a brand colour such as WhatsApp
+     * green). Unset, the icon inherits the pill's text colour.
+     */
+    iconColor?: string | null;
+
     /** Optional count rendered after a thin separator. */
     count?: number;
 }
