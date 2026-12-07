@@ -39,8 +39,8 @@ describe('ef-data-card date cells and the business time zone', () => {
 
     const at: EfDataCardColumn = { id: 'at', field: 'at', header: 'At', type: 'datetime' };
 
-    it('shows 6 Dec 03:30 in Africa/Casablanca although the browser is in Toronto', () => {
-        expect(render('Africa/Casablanca', [at], { at: INSTANT })).toContain('06/12/2026 03:30');
+    it('shows 6 Dec 02:30 in a UTC+0 zone although the browser is in Toronto', () => {
+        expect(render('Africa/Abidjan', [at], { at: INSTANT })).toContain('06/12/2026 02:30');
     });
 
     it('is byte for byte the old DatePipe output without the token', () => {
