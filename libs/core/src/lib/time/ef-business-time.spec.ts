@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { businessDaysAgo, businessToday, EF_BUSINESS_TIME_ZONE, toUtcDay } from './ef-business-time';
+import { formatDate } from '@angular/common';
+import { businessDaysAgo, formatBusinessInstant, businessToday, EF_BUSINESS_TIME_ZONE, toUtcDay } from './ef-business-time';
 
 const ymd = (d: Date) => [d.getFullYear(), d.getMonth() + 1, d.getDate()];
 
@@ -37,5 +38,58 @@ describe('ef-business-time', () => {
     it('toUtcDay carries the picked day through toISOString in any browser zone', () => {
         expect(toUtcDay(new Date(2026, 11, 1)).toISOString()).toBe('2026-12-01T00:00:00.000Z');
         expect(toUtcDay(new Date(2027, 2, 14)).toISOString()).toBe('2027-03-14T00:00:00.000Z');
+    });
+});
+
+describe('formatBusinessInstant (run under TZ=America/Toronto, Africa/Casablanca, Asia/Tokyo, UTC)', () => {
+    const instant = '2026-12-06T02:30:00Z';
+
+    it('reads the instant on the business wall clock whatever the browser zone', () => {
+        expect(formatBusinessInstant(instant, 'en-US', { format: 'd MMM y, HH:mm' }, 'Africa/Casablanca')).toBe('6 Dec 2026, 03:30');
+        expect(formatBusinessInstant(new Date(instant), 'en-US', { format: 'd MMM y, HH:mm' }, 'Africa/Casablanca')).toBe('6 Dec 2026, 03:30');
+        expect(formatBusinessInstant(Date.parse(instant), 'en-US', { format: 'dd/MM/yyyy HH:mm' }, 'America/Toronto')).toBe('05/12/2026 21:30');
+        expect(formatBusinessInstant(instant, 'en-US', { format: 'dd/MM/yyyy HH:mm' }, 'Asia/Tokyo')).toBe('06/12/2026 11:30');
+    });
+
+    it('follows DST of the zone at that instant', () => {
+        expect(formatBusinessInstant('2026-07-01T12:00:00Z', 'en-US', { format: 'HH:mm' }, 'America/Toronto')).toBe('08:00');
+        expect(formatBusinessInstant('2026-12-01T12:00:00Z', 'en-US', { format: 'HH:mm' }, 'America/Toronto')).toBe('07:00');
+        expect(formatBusinessInstant('2026-12-01T12:00:00Z', 'en-US', { format: 'HH:mm' }, 'Asia/Kolkata')).toBe('17:30');
+    });
+
+    it('equals DatePipe formatDate byte for byte without a zone', () => {
+        for (const format of ['short', 'medium', 'mediumDate', 'dd/MM/yyyy HH:mm']) {
+            for (const v of [instant, new Date(instant), Date.parse(instant)]) {
+                expect(formatBusinessInstant(v, 'en-US', { format })).toBe(formatDate(v, format, 'en-US'));
+                expect(formatBusinessInstant(v, 'en-US', { format }, undefined)).toBe(formatDate(v, format, 'en-US'));
+                expect(formatBusinessInstant(v, 'en-US', { format }, '')).toBe(formatDate(v, format, 'en-US'));
+            }
+        }
+        expect(formatBusinessInstant(instant, 'en-US')).toBe(formatDate(instant, 'mediumDate', 'en-US'));
+    });
+
+    it('falls back to the browser zone for an unknown zone', () => {
+        expect(formatBusinessInstant(instant, 'en-US', { format: 'short' }, 'Not/AZone')).toBe(formatDate(instant, 'short', 'en-US'));
+    });
+
+    it('returns null for empty input', () => {
+        expect(formatBusinessInstant(null, 'en-US', {}, 'Africa/Casablanca')).toBeNull();
+        expect(formatBusinessInstant(undefined, 'en-US')).toBeNull();
+        expect(formatBusinessInstant('', 'en-US')).toBeNull();
+        expect(formatBusinessInstant(NaN, 'en-US')).toBeNull();
+    });
+
+    it('never shifts a date-only value', () => {
+        for (const zone of [undefined, 'Africa/Casablanca', 'America/Toronto', 'Asia/Tokyo', 'Pacific/Kiritimati']) {
+            // a yyyy-MM-dd string is a day by construction
+            expect(formatBusinessInstant('2026-12-06', 'en-US', { format: 'dd/MM/yyyy' }, zone)).toBe('06/12/2026');
+            // a UTC-midnight day value, flagged explicitly
+            expect(formatBusinessInstant('2026-12-06T00:00:00Z', 'en-US', { format: 'dd/MM/yyyy', dateOnly: true }, zone)).toBe('06/12/2026');
+            expect(formatBusinessInstant(new Date(Date.UTC(2026, 11, 6)), 'en-US', { format: 'dd/MM/yyyy', dateOnly: true }, zone)).toBe('06/12/2026');
+        }
+    });
+
+    it('treats the same UTC-midnight value as an instant unless dateOnly is set', () => {
+        expect(formatBusinessInstant('2026-12-06T00:00:00Z', 'en-US', { format: 'dd/MM/yyyy' }, 'America/Toronto')).toBe('05/12/2026');
     });
 });

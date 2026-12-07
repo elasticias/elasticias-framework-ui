@@ -5,10 +5,11 @@ import {
     computed,
     inject,
     input,
+    LOCALE_ID,
     model,
     signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { EF_BUSINESS_TIME_ZONE, formatBusinessInstant } from '@elasticias/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { EfDialogAction, EfDialogComponent } from '../ef-dialog/ef-dialog.component';
 import { copyToClipboard } from '../../forms/ef-copy-field/copy-to-clipboard';
@@ -46,7 +47,7 @@ const COPIED_FEEDBACK_MS = 2000;
     templateUrl: './ef-version-dialog.component.html',
     styleUrl: './ef-version-dialog.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslateModule, DatePipe, EfDialogComponent, EfSkeletonComponent, EfEnvironmentBadgeComponent],
+    imports: [TranslateModule, EfDialogComponent, EfSkeletonComponent, EfEnvironmentBadgeComponent],
 })
 export class EfVersionDialogComponent {
     /** Two-way open state. */
@@ -67,6 +68,13 @@ export class EfVersionDialogComponent {
     readonly locale = input<string | undefined>(undefined);
 
     private readonly destroyRef = inject(DestroyRef);
+    private readonly businessZone = inject(EF_BUSINESS_TIME_ZONE, { optional: true }) ?? undefined;
+    private readonly localeId = inject(LOCALE_ID);
+
+    /** The start time on the business clock when the app provides a zone. */
+    protected formatStart(value: string | number | Date | null | undefined): string | null {
+        return formatBusinessInstant(value, this.locale() || this.localeId, { format: 'medium' }, this.businessZone);
+    }
     private resetTimer: ReturnType<typeof setTimeout> | undefined;
 
     protected readonly copyState = signal<CopyState>('idle');

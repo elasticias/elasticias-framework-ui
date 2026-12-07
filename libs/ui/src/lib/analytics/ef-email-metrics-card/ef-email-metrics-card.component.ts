@@ -1,5 +1,6 @@
-import { Component, computed, input, output } from '@angular/core';
-import { CommonModule, DecimalPipe, DatePipe } from '@angular/common';
+import { Component, computed, inject, input, LOCALE_ID, output } from '@angular/core';
+import { CommonModule, DecimalPipe } from '@angular/common';
+import { EF_BUSINESS_TIME_ZONE, formatBusinessInstant } from '@elasticias/core';
 import { CardModule } from 'primeng/card';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
@@ -34,7 +35,6 @@ type RangeKey = '7d' | '30d' | '90d';
     ButtonModule,
     SelectButtonModule,
     DecimalPipe,
-    DatePipe,
   ],
   templateUrl: './ef-email-metrics-card.component.html',
   styleUrl: './ef-email-metrics-card.component.scss',
@@ -47,6 +47,14 @@ export class EfEmailMetricsCardComponent {
    * attribute anyway. Passing the flag here too makes it resolve to `false`.
    */
   protected readonly noAutofocus = { autofocus: false };
+  private readonly businessZone = inject(EF_BUSINESS_TIME_ZONE, { optional: true }) ?? undefined;
+  private readonly localeId = inject(LOCALE_ID);
+
+  /** Date text on the business clock when the app provides a zone (same output as `date` otherwise). */
+  protected when(value: string | number | Date | null | undefined, format: string): string | null {
+    return formatBusinessInstant(value, this.localeId, { format }, this.businessZone);
+  }
+
   metrics = input<EmailMetrics | null>(null);
   recentEvents = input<EmailEventRecord[]>([]);
   loading = input<boolean>(false);

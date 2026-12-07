@@ -2,6 +2,7 @@ import { registerLocaleData } from '@angular/common';
 import localeAr from '@angular/common/locales/ar-MA';
 import { TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
+import { EF_BUSINESS_TIME_ZONE } from '@elasticias/core';
 import { EfVersionDialogComponent } from './ef-version-dialog.component';
 import { EfVersionInfo } from './ef-version-info';
 
@@ -39,6 +40,21 @@ describe('EfVersionDialogComponent', () => {
         const values = Array.from(document.querySelectorAll('.ef-version__row dd'));
         expect(values).toHaveLength(4);
         expect(values.every((dd) => dd.querySelector('span[dir]'))).toBe(true);
+    });
+
+    it('shows the start time on the business clock when the zone is provided', async () => {
+        TestBed.configureTestingModule({
+            imports: [EfVersionDialogComponent, TranslateModule.forRoot()],
+            providers: [{ provide: EF_BUSINESS_TIME_ZONE, useValue: 'Asia/Tokyo' }],
+        });
+        const fixture = TestBed.createComponent(EfVersionDialogComponent);
+        fixture.componentRef.setInput('info', INFO);
+        fixture.componentRef.setInput('locale', 'en-US');
+        fixture.componentInstance.visible.set(true);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        // 03:11Z is 12:11 in Tokyo, 22:11 the evening before in Toronto (the suite's browser zone).
+        expect(document.querySelector('.ef-version__rows')!.textContent).toMatch(/Nov 11, 2026, 12:11:10\sPM/);
     });
 
     it('copies the line and says so, without closing', async () => {

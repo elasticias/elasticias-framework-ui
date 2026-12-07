@@ -9,6 +9,7 @@ import {
     booleanAttribute,
     computed,
     inject,
+    LOCALE_ID,
     input,
     output,
     signal,
@@ -21,7 +22,7 @@ import {
     ScreenReferenceDataService,
 } from '@elasticias/screens';
 import { Permissions } from '@elasticias/types';
-import { EF_PREFERENCE_STORE, EfViewportService, efTablePrefsKey, formatShortcut } from '@elasticias/core';
+import { EF_BUSINESS_TIME_ZONE, EF_PREFERENCE_STORE, EfViewportService, formatBusinessInstant, efTablePrefsKey, formatShortcut } from '@elasticias/core';
 import {
     EF_DATA_CARD_MOBILE_LAYOUT,
     EfDataCardMobileLayout,
@@ -736,6 +737,19 @@ export class EfDataCardComponent<TRow = any> implements AfterContentInit {
     }
 
     /** Build an Angular DigitInfo string from min/max fraction-digit hints. */
+    private readonly businessZone = inject(EF_BUSINESS_TIME_ZONE, { optional: true }) ?? undefined;
+    private readonly localeId = inject(LOCALE_ID);
+
+    /** Date / datetime cell text, on the business clock when the app provides a zone. */
+    formatInstant(value: unknown, col: EfDataCardColumn, fallbackFormat: string): string | null {
+        return formatBusinessInstant(
+            value as string | number | Date | null | undefined,
+            col.locale || this.localeId,
+            { format: col.dateFormat || fallbackFormat, dateOnly: col.dateOnly },
+            this.businessZone,
+        );
+    }
+
     numberFormat(col: EfDataCardColumn): string {
         const min = col.minFractionDigits ?? 2;
         const max = col.maxFractionDigits ?? 2;
