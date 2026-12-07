@@ -1,3 +1,21 @@
+## 1.0.72 (2026-12-07)
+
+### Added
+
+- **`icon` and `iconColor` on `EfPillItem`** (`ef-pill-group`): a PrimeIcons class shown before the label, and an optional CSS colour for that glyph only. The label, fill and border keep their design-system colours in every state.
+- **`wrap` on `ef-pill-group`** (opt-in, default off): pills wrap onto further lines instead of one scrolling track, each with a light 1px border. The selected pill's border matches its fill, so there is no ring and no size change.
+- **`icon` and `iconColor` on `EfOption`** (`ef-recipient-dialog`): passed to the "Reçue par" pills, which now use `wrap`.
+- **`--ef-chip-icon-color`** on `ef-status-chip`: the leading icon reads this custom property (default `currentColor`), so a parent can colour the glyph without a new input.
+
+### Fixed
+
+- `ef-data-card` phone rows (≤767px): a secondary part that wrapped started its line with a stray "·", and a wide status chip truncated the reference. Secondary parts now stack with no separator and the reference wraps. Tablet and desktop are unchanged.
+- `ef-recipient-dialog`: at desktop width the last "Reçue par" pills were cut off with no scroll cue.
+
+### Needs an app change
+
+None. Every new input is optional and defaults to the 1.0.71 behaviour.
+
 ## 1.0.71 (2026-12-07)
 
 ### Added
