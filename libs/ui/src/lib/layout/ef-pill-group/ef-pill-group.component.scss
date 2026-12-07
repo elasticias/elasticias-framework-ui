@@ -146,6 +146,16 @@
   }
 }
 
+/* Inherits the pill's colour, so the selected (dark) pill shows it in the
+   contrast ink. Sized to the label; the pill's own gap spaces it, and
+   logical flow flips it in RTL. */
+.ef-pill__icon {
+  flex: 0 0 auto;
+  font-size: 1.1em;
+  line-height: 1;
+  color: inherit;
+}
+
 .ef-pill__sep {
   color: var(--text-soft);
 }

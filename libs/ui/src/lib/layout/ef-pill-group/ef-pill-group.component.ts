@@ -30,6 +30,13 @@ export interface EfPillItem<T = string> {
      */
     labelKey: string;
 
+    /**
+     * Optional PrimeIcons class (e.g. `pi-whatsapp`) drawn before the
+     * label. Decorative: it inherits the pill's text colour, so the
+     * selected pill shows it in the contrast ink.
+     */
+    icon?: string;
+
     /** Optional count rendered after a thin separator. */
     count?: number;
 }

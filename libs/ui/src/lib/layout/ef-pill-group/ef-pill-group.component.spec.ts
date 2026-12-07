@@ -76,3 +76,32 @@ describe('ef-pill-group: selection', () => {
     expect(fixture.componentInstance.picked).toEqual(['draft']);
   });
 });
+
+describe('ef-pill-group: icons', () => {
+  @Component({
+    standalone: true,
+    imports: [EfPillGroupComponent],
+    template: `<ef-pill-group [items]="items" [value]="'wa'" />`,
+  })
+  class IconHost {
+    items: EfPillItem[] = [
+      { value: 'wa', labelKey: 'WhatsApp', icon: 'pi-whatsapp' },
+      { value: 'none', labelKey: 'Autre' },
+    ];
+  }
+
+  it('draws the icon before the label when the item has one', () => {
+    const { fixture } = setup(IconHost);
+    const pills = fixture.nativeElement.querySelectorAll('.ef-pill') as NodeListOf<HTMLElement>;
+    const icon = pills[0].querySelector('i.pi.pi-whatsapp') as HTMLElement;
+    expect(icon).toBeTruthy();
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.nextElementSibling?.classList.contains('ef-pill__label')).toBe(true);
+  });
+
+  it('renders no icon element for an item without one', () => {
+    const { fixture } = setup(IconHost);
+    const pills = fixture.nativeElement.querySelectorAll('.ef-pill') as NodeListOf<HTMLElement>;
+    expect(pills[1].querySelector('i')).toBeNull();
+  });
+});
