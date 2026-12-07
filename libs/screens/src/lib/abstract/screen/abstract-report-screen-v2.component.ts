@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Observable, take } from 'rxjs';
+import { EF_BUSINESS_TIME_ZONE, businessToday, toUtcDay } from '@elasticias/core';
 import { Permissions } from '@elasticias/types';
 import { CsvUtils } from '@elasticias/utils';
 import { AbstractScreenComponent } from './abstract-screen.component';
@@ -64,6 +65,8 @@ export abstract class AbstractReportScreenV2
 {
   protected readonly screenState = ScreenStateEnum.REPORT;
   protected readonly injector = inject(Injector);
+  /** The shop's IANA zone, or undefined for the browser zone. */
+  private readonly businessZone = inject(EF_BUSINESS_TIME_ZONE, { optional: true }) ?? undefined;
 
   /** NSwag reports client resolved from `ScreenConfig.SERVICE` — expose a
    *  typed getter in the screen: `get client() { return this.reportsService as XClient; }` */
@@ -167,8 +170,7 @@ export abstract class AbstractReportScreenV2
   }
 
   private startOfToday(): Date {
-    const d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return businessToday(this.businessZone);
   }
 
   /**
@@ -177,7 +179,7 @@ export abstract class AbstractReportScreenV2
    * local midnight would otherwise shift into the previous UTC day.
    */
   protected toUtcDate(d: Date): Date {
-    return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    return toUtcDay(d);
   }
 
   /* ── Widgets ────────────────────────────────────────────────── */

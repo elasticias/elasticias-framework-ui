@@ -25,7 +25,7 @@ import { CommonModule, formatDate } from '@angular/common';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ZIndexUtils } from 'primeng/utils';
-import { EfViewportService } from '@elasticias/core';
+import { EF_BUSINESS_TIME_ZONE, EfViewportService, businessToday } from '@elasticias/core';
 import { EfLabelComponent } from '../../layout/ef-label/ef-label.component';
 import { EfClearButtonComponent } from '../ef-clear-button/ef-clear-button.component';
 import { AbstractEfFormControl } from '../abstract-ef-form-control.component';
@@ -88,6 +88,8 @@ export class EfDatepickerAdvancedComponent
     private readonly destroyRef = inject(DestroyRef);
     private readonly cdr = inject(ChangeDetectorRef);
     private readonly viewport = inject(EfViewportService);
+    /** The shop's IANA zone, or undefined for the browser zone. */
+    private readonly businessZone = inject(EF_BUSINESS_TIME_ZONE, { optional: true }) ?? undefined;
 
     /** The one picker whose panel is open on the page, if any. A click on
      *  another picker's trigger never reaches the document (the trigger
@@ -277,10 +279,10 @@ export class EfDatepickerAdvancedComponent
     readonly calMode = signal<'days' | 'months' | 'years'>('days');
 
     /** First year shown in the 12-cell year picker grid. */
-    readonly yearWindowStart = signal<number>(this.startOfYearWindow(new Date().getFullYear()));
+    readonly yearWindowStart = signal<number>(this.startOfYearWindow(this.now().getFullYear()));
 
     /** Custom view: month being displayed (1st of the month, 00:00). */
-    readonly visibleMonth = signal<Date>(this.startOfMonth(new Date()));
+    readonly visibleMonth = signal<Date>(this.startOfMonth(this.now()));
 
     /** Custom view: working start/end, before the user clicks Apply. */
     readonly draftStart = signal<Date | null>(null);
@@ -329,7 +331,7 @@ export class EfDatepickerAdvancedComponent
     /** 12 abbreviated months for the month picker (Jan…Déc), CLDR-localised. */
     readonly monthCells = computed(() => {
         const visible = this.visibleMonth();
-        const today = new Date();
+        const today = this.now();
         return Array.from({ length: 12 }, (_, m) => ({
             month: m,
             label: formatDate(new Date(2000, m, 1), 'LLL', this.locale)
@@ -343,7 +345,7 @@ export class EfDatepickerAdvancedComponent
     readonly yearCells = computed(() => {
         const start = this.yearWindowStart();
         const visibleYear = this.visibleMonth().getFullYear();
-        const todayYear = new Date().getFullYear();
+        const todayYear = this.now().getFullYear();
         return Array.from({ length: 12 }, (_, i) => {
             const year = start + i;
             return { year, active: year === visibleYear, today: year === todayYear };
@@ -513,6 +515,12 @@ export class EfDatepickerAdvancedComponent
         return this.parseLocalDateTime(value);
     }
 
+    /** "Now" for presets and the today marker: the real instant in the browser
+     *  zone, or the business-zone calendar day (at 00:00) when the app set one. */
+    private now(): Date {
+        return this.businessZone ? businessToday(this.businessZone) : new Date();
+    }
+
     private parseLocalDateTime(v: unknown): Date | null {
         if (typeof v !== 'string') return null;
         const m = v.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
@@ -521,6 +529,10 @@ export class EfDatepickerAdvancedComponent
         const date = new Date(y, mo - 1, d, h, mi, 0, 0);
         // Reject a rollover (31 Feb, 25:00) instead of showing another day.
         if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) return null;
+        // A wall time inside a spring-forward gap (02:30 where the clock jumps
+        // from 02:00 to 03:00) is moved forward by Date; the time then no longer
+        // matches what was written, so refuse it instead of showing 03:30.
+        if (date.getHours() !== h || date.getMinutes() !== mi) return null;
         return date;
     }
 
@@ -619,7 +631,7 @@ export class EfDatepickerAdvancedComponent
                 // No presets in field mode — open straight to the calendar.
                 this.view.set('custom');
                 this.seedDraftFromValue();
-                const anchor = this.draftStart() ?? new Date();
+                const anchor = this.draftStart() ?? this.now();
                 this.visibleMonth.set(this.startOfMonth(anchor));
             } else if (this.activePreset() === 'custom') {
                 // The active range was hand-picked, so the preset list has
@@ -731,7 +743,7 @@ export class EfDatepickerAdvancedComponent
     }
 
     presetHint(preset: EfDatePreset): string {
-        if (preset.hintFn) return preset.hintFn(new Date());
+        if (preset.hintFn) return preset.hintFn(this.now());
         return this.builtInHint(preset.key);
     }
 
@@ -741,7 +753,7 @@ export class EfDatepickerAdvancedComponent
         this.view.set('custom');
         this.calMode.set('days');
         this.seedDraftFromValue();
-        const anchor = this.draftStart() ?? new Date();
+        const anchor = this.draftStart() ?? this.now();
         this.visibleMonth.set(this.startOfMonth(anchor));
     }
 
@@ -1098,7 +1110,7 @@ export class EfDatepickerAdvancedComponent
 
     /** Compute the date range for a preset key. */
     private computePresetRange(key: EfDatePresetKey): EfDateRange {
-        const today = new Date();
+        const today = this.now();
         const preset = this.effectivePresets().find(p => p.key === key);
         const { start, end } = preset?.compute
             ? preset.compute(today)
@@ -1166,7 +1178,7 @@ export class EfDatepickerAdvancedComponent
     }
 
     private builtInHint(key: EfDatePresetKey): string {
-        const today = new Date();
+        const today = this.now();
         const r = this.builtInRange(key, today);
         if (!r.start || !r.end) return '';
         switch (key) {
@@ -1208,7 +1220,7 @@ export class EfDatepickerAdvancedComponent
         const startOfMonth = this.startOfMonth(month);
         const offset = (startOfMonth.getDay() + 6) % 7; // Mon-first
         const gridStart = this.addDays(startOfMonth, -offset);
-        const today = this.startOfDay(new Date());
+        const today = this.startOfDay(this.now());
         const ds = this.draftStart();
         const de = this.draftEnd();
 
