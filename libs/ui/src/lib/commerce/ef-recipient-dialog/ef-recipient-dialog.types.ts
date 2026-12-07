@@ -66,6 +66,10 @@ export interface EfOption {
     code: string;
     label: string;
     description?: string | null;
+    /** PrimeIcons class (e.g. `pi-whatsapp`), from the item's reference-data metadata. */
+    icon?: string | null;
+    /** CSS colour for the icon (e.g. `#25D366`), from the item's `metadata.iconColor`. */
+    iconColor?: string | null;
 }
 
 export interface EfRecipientCity {

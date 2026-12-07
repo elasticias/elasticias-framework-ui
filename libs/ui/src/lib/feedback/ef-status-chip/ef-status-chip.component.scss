@@ -6,3 +6,10 @@
     display: inline-flex;
     vertical-align: middle;
 }
+
+/* The leading icon (never the dot) may take a brand colour from a parent
+   that sets --ef-chip-icon-color; without it the icon keeps the chip's
+   text colour. */
+.chip .pi {
+    color: var(--ef-chip-icon-color, currentColor);
+}

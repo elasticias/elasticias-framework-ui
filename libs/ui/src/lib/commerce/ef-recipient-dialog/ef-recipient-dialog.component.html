@@ -75,6 +75,7 @@
           <div class="ef-recipient__via" data-role="received-via">
             <ef-label labelKey="ef.recipient.received_via" [required]="true" />
             <ef-pill-group
+              wrap
               [items]="receivedViaPills()"
               [value]="receivedVia() || null"
               ariaLabelKey="ef.recipient.received_via"

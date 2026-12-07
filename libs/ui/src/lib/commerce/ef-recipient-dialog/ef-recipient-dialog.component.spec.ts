@@ -266,6 +266,19 @@ describe('EfRecipientDialogComponent', () => {
         expect(t.confirmBtn().disabled).toBe(true);
     });
 
+    it('received_via_pills_carry_the_option_icon', async () => {
+        const t = await setup({
+            receivedViaOptions: [
+                { code: 'whatsapp', label: 'WhatsApp', icon: 'pi-whatsapp', iconColor: '#25D366' },
+                { code: 'phone', label: 'Téléphone' },
+            ],
+        });
+        const pills = t.$$('[data-role="received-via"] .ef-pill');
+        expect(pills[0].querySelector('i.pi.pi-whatsapp')).toBeTruthy();
+        expect((pills[0].querySelector('i.pi') as HTMLElement).style.getPropertyValue('--ef-pill-icon-color')).toBe('#25D366');
+        expect(pills[1].querySelector('i')).toBeNull();
+    });
+
     it('received_via_sits_between_the_search_and_the_new_customer_sections', async () => {
         const t = await setup();
         await t.search('nobody@example.com');
