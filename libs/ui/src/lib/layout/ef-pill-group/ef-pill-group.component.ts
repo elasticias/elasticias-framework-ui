@@ -89,6 +89,14 @@ export class EfPillGroupComponent<T = string> {
     /** Translation key for the group's accessible name. */
     readonly ariaLabelKey = input<string>('common_filters');
 
+    /**
+     * Wrap the pills onto further lines instead of scrolling one row.
+     * Opt-in, for a group that sits alone in a dialog or form where every
+     * choice must be visible at once (a "received via" picker). Default
+     * off: filter bars keep the single scrolling row.
+     */
+    readonly wrap = input(false, { transform: booleanAttribute });
+
     /** Hide counts even when items provide them. */
     readonly hideCounts = input(false, { transform: booleanAttribute });
 
@@ -99,6 +107,7 @@ export class EfPillGroupComponent<T = string> {
     private readonly overflowEnd = signal(false);
 
     protected readonly fadeClass = computed(() => ({
+        'is-wrap': this.wrap(),
         'has-fade-start': this.overflowStart(),
         'has-fade-end': this.overflowEnd(),
     }));

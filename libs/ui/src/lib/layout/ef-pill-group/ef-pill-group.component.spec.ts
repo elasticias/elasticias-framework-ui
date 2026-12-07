@@ -28,6 +28,16 @@ class OutputOnlyHost {
   picked: string[] = [];
 }
 
+@Component({
+  standalone: true,
+  imports: [EfPillGroupComponent],
+  template: `<ef-pill-group [items]="items" [wrap]="wrap" />`,
+})
+class WrapHost {
+  items = ITEMS;
+  wrap = true;
+}
+
 function setup<T>(host: new () => T) {
   TestBed.configureTestingModule({ imports: [host, TranslateModule.forRoot()] });
   const fixture = TestBed.createComponent(host);
@@ -103,5 +113,16 @@ describe('ef-pill-group: icons', () => {
     const { fixture } = setup(IconHost);
     const pills = fixture.nativeElement.querySelectorAll('.ef-pill') as NodeListOf<HTMLElement>;
     expect(pills[1].querySelector('i')).toBeNull();
+  });
+
+  it('scrolls one row by default and wraps only when asked', () => {
+    const { fixture } = setup(OutputOnlyHost);
+    const track = (fixture.nativeElement as HTMLElement).querySelector('.ef-pill-group__track')!;
+    expect(track.classList.contains('is-wrap')).toBe(false);
+
+    TestBed.resetTestingModule();
+    const wrapped = setup(WrapHost);
+    const wrapTrack = (wrapped.fixture.nativeElement as HTMLElement).querySelector('.ef-pill-group__track')!;
+    expect(wrapTrack.classList.contains('is-wrap')).toBe(true);
   });
 });

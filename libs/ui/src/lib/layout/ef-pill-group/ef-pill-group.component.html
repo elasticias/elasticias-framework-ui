@@ -2,6 +2,7 @@
   <div
     #scroller
     class="ef-pill-group__track"
+    [class.is-wrap]="wrap()"
     role="tablist"
     [attr.aria-label]="ariaLabelKey() | translate"
     (scroll)="onScroll()"

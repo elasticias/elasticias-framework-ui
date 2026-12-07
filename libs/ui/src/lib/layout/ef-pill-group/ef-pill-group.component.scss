@@ -59,6 +59,14 @@
   }
 }
 
+/* Opt-in `wrap`: every pill visible, extra lines instead of a scroller.
+   Pills still never squeeze (see .ef-pill); the track just stops scrolling. */
+.ef-pill-group__track.is-wrap {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  scroll-snap-type: none;
+}
+
 /* Fades say "there is more this way" without occupying layout. They are
    painted only on the edge that actually has hidden content, and are
    inert so they never swallow a tap. */
