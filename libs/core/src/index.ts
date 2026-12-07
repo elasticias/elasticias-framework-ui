@@ -85,3 +85,11 @@ export {
     cleanLocalizedText,
 } from './lib/i18n/ef-content-cultures';
 export type { EfCulture, EfContentCultures } from './lib/i18n/ef-content-cultures';
+
+// Business time zone (the shop's calendar day, not the browser's)
+export {
+    EF_BUSINESS_TIME_ZONE,
+    businessToday,
+    businessDaysAgo,
+    toUtcDay,
+} from './lib/time/ef-business-time';
