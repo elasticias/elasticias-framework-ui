@@ -372,6 +372,30 @@ describe('EfRecipientDialogComponent', () => {
         expect(t.confirmed[0].paymentMethod).toBe('bank_transfer');
     });
 
+    it('view_mode_lets_the_desk_correct_received_via_and_confirms_the_new_one', async () => {
+        const t = await setup({ mode: 'view', viewMatch: SALMA, value: EXISTING });
+        expect(t.$('[data-role="received-via"]')).not.toBeNull();
+        // Opens on the order's own channel.
+        expect((t.fixture.debugElement.query(By.directive(EfPillGroupComponent)).componentInstance as EfPillGroupComponent).value()).toBe('whatsapp');
+
+        await t.receivedVia('phone');
+        t.confirmBtn().click();
+        await t.settle();
+
+        expect(t.confirmed[0].receivedVia).toBe('phone');
+        expect(t.confirmed[0].paymentMethod).toBe('bank_transfer');
+    });
+
+    it('view_mode_keeps_the_channel_when_the_host_hides_received_via', async () => {
+        const t = await setup({ mode: 'view', viewMatch: SALMA, value: EXISTING, showReceivedVia: false });
+        expect(t.$('[data-role="received-via"]')).toBeNull();
+
+        t.confirmBtn().click();
+        await t.settle();
+
+        expect(t.confirmed[0].receivedVia).toBe('whatsapp');
+    });
+
     it('view_mode_with_an_address_id_starts_on_that_saved_address', async () => {
         const t = await setup({
             mode: 'view', viewMatch: SALMA,
