@@ -103,6 +103,19 @@
   border-top: 0;
 }
 
+/* Package and server rows: a scoped package name is far longer than its
+   version. The name takes the flexible column and wraps; the version keeps one
+   line. With `auto` on the name, the name claims the width and the version
+   collapses to one character per line on a phone. */
+.ef-about__rows--tight .ef-about__row {
+  grid-template-columns: minmax(0, 1fr) auto;
+
+  dd {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}
+
 .ef-about__group {
   width: 100%;
   margin: 4px 0 0;

@@ -1,3 +1,9 @@
+## Unreleased
+
+### Fixed
+
+- `ef-about-dialog`: on a phone, the version of a long package name (for example `Elasticias.Framework.CustomerIdentity.EntityFrameworkCore`) broke one character per line. In the package and server groups the name now takes the flexible column and wraps, and the version stays on one line.
+
 ## 1.0.73 (2026-12-08)
 
 ### Changed
