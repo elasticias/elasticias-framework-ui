@@ -1,3 +1,9 @@
+## 1.0.73 (2026-12-08)
+
+### Changed
+
+- `ef-recipient-dialog`: the "Reçue par" pills are drawn in view mode too, so the desk can correct the channel of a saved order while the dialog is editable. A host with no channel to edit (an order that came through the online shop) still hides them with `showReceivedVia`.
+
 ## 1.0.72 (2026-12-07)
 
 ### Added
