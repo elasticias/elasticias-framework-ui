@@ -366,10 +366,12 @@ export class EfRecipientDialogComponent {
     protected readonly showPaymentSection = computed(
         () => this.paymentOn() && this.recipientReady() && !this.noMatchOnly(),
     );
-    /** Shown from the start, under the search: it does not depend on who the customer is. */
-    protected readonly showReceivedViaSection = computed(
-        () => this.receivedViaOn() && !this.isView() && !this.noMatchOnly(),
-    );
+    /**
+     * Shown from the start, under the search: it does not depend on who the customer is. On an existing order (view
+     * mode) it is the first card, so the desk can correct a channel picked by mistake while the order is editable; the
+     * host hides it with `showReceivedVia` for an order that has no channel (a checkout order).
+     */
+    protected readonly showReceivedViaSection = computed(() => this.receivedViaOn() && !this.noMatchOnly());
     /** No match and no right to create: the notice is all there is. */
     private readonly noMatchOnly = computed(() => this.noMatch() && !this.canCreate());
 
