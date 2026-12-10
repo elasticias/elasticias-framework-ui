@@ -175,7 +175,7 @@ export class EfDataCardComponent<TRow = any> implements AfterContentInit {
             this.rowDoubleClick.emit(row);
             return;
         }
-        if (!this.hasDetail()) return;
+        if (!this.canExpand()) return;
         this.toggleExpanded(row, index);
     }
 
@@ -269,13 +269,26 @@ export class EfDataCardComponent<TRow = any> implements AfterContentInit {
     /** Whether the screen wired an open-the-record action to this table. */
     protected readonly rowNavigable = computed(() => this.rowDoubleClickable());
 
-    /** The head is a control when it either opens the row or expands it. */
-    protected readonly headIsControl = computed(() => this.rowNavigable() || this.hasDetail());
-
     /** Only worth a toggle when opening actually reveals something. */
     protected readonly hasMoreThanPreview = computed(
         () => this.detailColumns().length > EfDataCardComponent.CARD_PREVIEW_FIELDS,
     );
+
+    /**
+     * Whether opening a row shows anything it does not already show. A row
+     * shows no detail collapsed, so any detail is worth it; a card already
+     * shows its preview, so only fields past it are.
+     */
+    protected readonly canExpand = computed(() =>
+        this.effectiveMobileLayout() === 'card' ? this.hasMoreThanPreview() : this.hasDetail(),
+    );
+
+    /**
+     * The head is a control when it either opens the row or expands it. A
+     * card whose every field is already on show is neither, and announcing it
+     * as an expander would promise a screen reader something that never comes.
+     */
+    protected readonly headIsControl = computed(() => this.rowNavigable() || this.canExpand());
 
     /** Fields visible for a row right now, given layout and open state. */
     protected visibleDetail(row: unknown, index: number): ReadonlyArray<{ id: string }> {
