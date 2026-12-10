@@ -208,7 +208,7 @@
             [attr.tabindex]="headIsControl() ? 0 : null"
             [attr.aria-pressed]="pressedAttr(row)"
             [attr.aria-disabled]="isRowDisabled(row) ? 'true' : null"
-            [attr.aria-expanded]="!rowNavigable() && hasDetail() ? isExpanded(row, i) : null"
+            [attr.aria-expanded]="!rowNavigable() && canExpand() ? isExpanded(row, i) : null"
             (click)="onRowHeadActivate(row, i, $event)"
             (keydown.enter)="onRowHeadActivate(row, i, $event)"
             (keydown.space)="onRowHeadActivate(row, i, $event)"

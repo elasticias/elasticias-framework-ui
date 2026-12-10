@@ -117,6 +117,9 @@
         <td>
           <ef-datatable-actionbar
             [context]="context()"
+            [duplicateButton]="mergedActions.showDuplicate"
+            [editButton]="mergedActions.showEdit"
+            [deleteButton]="mergedActions.showDelete"
             (edit)="handleEdit(rowData)"
             (delete)="handleDelete(rowData)"
             (duplicate)="handleDuplicate(rowData)">
@@ -140,6 +143,9 @@
         <td>
           <ef-datatable-actionbar
             [context]="context()"
+            [duplicateButton]="mergedActions.showDuplicate"
+            [editButton]="mergedActions.showEdit"
+            [deleteButton]="mergedActions.showDelete"
             (edit)="handleEdit(rowData)"
             (delete)="handleDelete(rowData)"
             (duplicate)="handleDuplicate(rowData)">
