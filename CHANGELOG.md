@@ -1,3 +1,10 @@
+## 1.0.75 (2026-12-10)
+
+### Fixed
+
+- `ef-datatable`: the `actions` settings `showEdit`, `showDelete` and `showDuplicate` now reach the row action bars, in both the start and end positions. A table no longer shows a Duplicate button nobody handles (`showDuplicate` defaults to off), and a screen can hide Edit or Delete. Permission grants still apply on top.
+- `ef-data-card`: on a phone in card layout, a row whose fields all fit the preview (4 or fewer) is no longer a button, a tab stop or an `aria-expanded` expander, since opening it would reveal nothing. Row layout and rows that open the record are unchanged.
+
 ## 1.0.74 (2026-12-09)
 
 ### Fixed
