@@ -219,6 +219,7 @@ export class EfOrderBuilderComponent implements OnInit {
   /**
    * Locks the discount of some lines and says why: a text takes the place of the percent, and the cell can no longer be
    * edited (a wholesale line at its promo price takes no other discount). Null for a line leaves its percent as it is.
+   * A lock that comes while the percent is being typed waits for the cell to close, so it never keeps half a number.
    * Display only: the line's `discount` still counts in its subtotal and in the totals.
    */
   lineDiscountLocked = input<((line: OrderLineItem) => string | null) | null>(null);
@@ -551,14 +552,6 @@ export class EfOrderBuilderComponent implements OnInit {
       ) {
         this.order.set({ ...updatedOrder, productsSummary: summary });
       }
-    });
-
-    // The lock can come while the cell is open: the host often learns of it from the server.
-    effect(() => {
-      const cell = this.editingCell();
-      if (cell?.field !== 'discount') return;
-      const line = this.orderLines().find((l) => l.id === cell.id);
-      if (line && this.discountLock(line)) this.stopEditCell();
     });
 
     effect(() => {

@@ -68,15 +68,24 @@ describe('ef-order-builder locked line discount', () => {
     expect(c.editingCell()).toEqual({ id: 'plain', field: 'discount' });
   });
 
-  it('closes a discount cell that was open when the lock came', () => {
+  it('a lock that comes while the percent is being typed waits for the cell to close', () => {
     const c = build();
     c.startEditCell(c.orderLines()[0], 'discount');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('ef-inputnumber[suffix=" %"]')).not.toBeNull();
+    const input = fixture.nativeElement.querySelector('ef-inputnumber[suffix=" %"] input') as HTMLInputElement;
+    input.value = '2';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.componentRef.setInput('lineDiscountLocked', lockPromo);
     fixture.detectChanges();
+    expect(c.editingCell()).toEqual({ id: 'promo', field: 'discount' });
+    expect(fixture.nativeElement.querySelector('ef-inputnumber[suffix=" %"] input')).toBe(input);
+    input.value = '25';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new FocusEvent('blur'));
+    fixture.detectChanges();
     expect(c.editingCell()).toBeNull();
-    expect(fixture.nativeElement.querySelector('ef-inputnumber[suffix=" %"]')).toBeNull();
+    expect(c.orderLines()[0].discount).toBe(25);
+    expect(cells()[0].textContent?.trim()).toBe('Prix promo 60,00 MAD');
   });
 
   it('shows the text on a read-only order too', () => {
