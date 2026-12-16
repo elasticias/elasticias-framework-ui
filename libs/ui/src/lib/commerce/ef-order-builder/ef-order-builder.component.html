@@ -283,7 +283,9 @@
         </ng-template>
 
         <ng-template efColumnTemplate="discount" let-item>
-          @if (!readonly() && isEditingCell(item, 'discount')) {
+          @if (discountLock(item); as reason) {
+            <span class="ln-locked" data-test="line-discount-locked">{{ reason }}</span>
+          } @else if (!readonly() && isEditingCell(item, 'discount')) {
             <ef-inputnumber
               [(ngModel)]="item.discount"
               (ngModelChange)="onFieldChange(item)"
