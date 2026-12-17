@@ -217,6 +217,14 @@ export class EfOrderBuilderComponent implements OnInit {
   linesLockedKey = input<string | null>(null);
 
   /**
+   * Locks the discount of some lines and says why: a text takes the place of the percent, and the cell can no longer be
+   * edited (a wholesale line at its promo price takes no other discount). Null for a line leaves its percent as it is.
+   * A lock that comes while the percent is being typed waits for the cell to close, so it never keeps half a number.
+   * Display only: the line's `discount` still counts in its subtotal and in the totals.
+   */
+  lineDiscountLocked = input<((line: OrderLineItem) => string | null) | null>(null);
+
+  /**
    * Optional change-history entries; when non-empty the Historique rail card renders.
    *
    * Host cards that belong in the rail (a delivery card, internal notes) are
@@ -483,7 +491,13 @@ export class EfOrderBuilderComponent implements OnInit {
   startEditCell(item: OrderLineItem, field: EditableLineField): void {
     if (this.readonly()) return;
     if (this.linesLocked() && (field === 'qty' || field === 'price')) return;
+    if (field === 'discount' && this.discountLock(item)) return;
     this.editingCell.set({ id: item.id, field });
+  }
+
+  /** Why the line's discount cannot be edited, or null when it can. */
+  discountLock(item: OrderLineItem): string | null {
+    return this.lineDiscountLocked()?.(item) || null;
   }
 
   stopEditCell(): void {

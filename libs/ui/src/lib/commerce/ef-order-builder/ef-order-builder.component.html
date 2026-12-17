@@ -298,6 +298,8 @@
               [locale]="locale()"
               size="small"
               class="!text-end" />
+          } @else if (discountLock(item); as reason) {
+            <span class="ln-locked" data-test="line-discount-locked">{{ reason }}</span>
           } @else {
             <button type="button" class="ln-val" [disabled]="readonly()" (click)="startEditCell(item, 'discount')">
               {{ item.discount | number: '1.0-2' : locale() }} %
