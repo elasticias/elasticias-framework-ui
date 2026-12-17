@@ -1,3 +1,9 @@
+## 1.0.76 (2026-12-16)
+
+### Added
+
+- `ef-order-builder`: `lineDiscountLocked` shows a line's discount as text instead of an editable cell, for a line whose price comes from a promotion. A cell that is open when the lock arrives stays open until it is left. Display only: the discount still counts in the totals. Without the input nothing changes.
+
 ## 1.0.75 (2026-12-10)
 
 ### Fixed
