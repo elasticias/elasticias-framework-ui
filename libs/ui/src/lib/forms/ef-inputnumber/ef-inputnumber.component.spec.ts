@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -126,5 +126,81 @@ describe('EfInputNumberComponent (default comptoir variant)', () => {
 
     expect(host.val).toBe(23);
     expect(el.value).toBe('23');
+  });
+});
+
+/**
+ * A grid cell swaps its value for an editor on click. The editor must take the
+ * keys at once: the HTML `autofocus` attribute does nothing on an input created
+ * after page load, so staff had to click a second time before typing.
+ */
+@Component({
+  standalone: true,
+  imports: [FormsModule, EfInputNumberComponent],
+  template: `
+    @if (open()) {
+      <ef-inputnumber [(ngModel)]="val" [ngModelOptions]="{ standalone: true }" [autofocus]="true" />
+      <ef-inputnumber class="with-suffix" [(ngModel)]="val" [ngModelOptions]="{ standalone: true }" suffix=" %" [autofocus]="focusSuffix()" />
+    }
+  `,
+})
+class AutofocusHostComponent {
+  open = signal(false);
+  focusSuffix = signal(false);
+  val: number | null = 3;
+}
+
+describe('EfInputNumberComponent autofocus (comptoir)', () => {
+  let fixture: ComponentFixture<AutofocusHostComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AutofocusHostComponent, TranslateModule.forRoot()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(AutofocusHostComponent);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => fixture.nativeElement.remove());
+
+  it('focuses an editor created after load, so the first click is enough', () => {
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    const first = fixture.nativeElement.querySelector('ef-inputnumber input') as HTMLInputElement;
+    expect(document.activeElement).toBe(first);
+  });
+
+  it('focuses the input inside the addon wrapper too', () => {
+    fixture.componentInstance.open.set(true);
+    fixture.componentInstance.focusSuffix.set(true);
+    fixture.detectChanges();
+    const suffixed = fixture.nativeElement.querySelector('ef-inputnumber.with-suffix input') as HTMLInputElement;
+    expect(document.activeElement).toBe(suffixed);
+  });
+});
+
+/** A disabled field with an addon must look disabled: the group draws its fill. */
+@Component({
+  standalone: true,
+  imports: [EfInputNumberComponent],
+  template: `<ef-inputnumber mode="currency" currency="MAD" [value]="60" [disabled]="off()" />`,
+})
+class DisabledGroupHostComponent {
+  off = signal(false);
+}
+
+describe('EfInputNumberComponent disabled group (comptoir)', () => {
+  it('marks the addon group disabled with its input', async () => {
+    await TestBed.configureTestingModule({ imports: [DisabledGroupHostComponent, TranslateModule.forRoot()] }).compileComponents();
+    const fixture = TestBed.createComponent(DisabledGroupHostComponent);
+    fixture.detectChanges();
+    const group = (): HTMLElement => fixture.nativeElement.querySelector('.ef-input-group');
+    expect(group().classList.contains('is-disabled')).toBe(false);
+
+    fixture.componentInstance.off.set(true);
+    fixture.detectChanges();
+    expect(group().classList.contains('is-disabled')).toBe(true);
+    expect((group().querySelector('input') as HTMLInputElement).disabled).toBe(true);
   });
 });

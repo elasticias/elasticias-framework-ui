@@ -3590,6 +3590,19 @@
   box-shadow: 0 0 0 3px var(--st-cancelled-bg);
 }
 
+/* Disabled reads like a bare disabled field (`.ef-input[disabled]`). The group
+   draws the field's fill and its input is transparent, so without this a
+   disabled price with a MAD addon stayed white next to grey neighbours. */
+.ef-input-group.is-disabled {
+  background: var(--paper);
+  cursor: not-allowed;
+}
+
+.ef-input-group.is-disabled input {
+  color: var(--text-mute);
+  cursor: not-allowed;
+}
+
 .ef-input-group input {
   /* The lib owns the box model and line height of every part of a grouped
      field, as .ef-input does, so it measures the same whether or not the

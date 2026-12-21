@@ -9,7 +9,7 @@
            there's a prefix / suffix / stepper. min/max are enforced by
            blur-time clamping in the component (text inputs have no native
            range semantics). -->
-      <div class="ef-input-group" [class.is-invalid]="isInvalid">
+      <div class="ef-input-group" [class.is-invalid]="isInvalid" [class.is-disabled]="isDisabled()">
         @if (showButtons) {
           <button
             type="button"
@@ -28,6 +28,7 @@
           <span class="ef-input-addon is-prefix is-currency" [id]="currencyId">{{ currencyAddon?.symbol }}</span>
         }
         <input
+          #nativeInput
           type="text"
           inputmode="decimal"
           [id]="effectiveId"
@@ -77,6 +78,7 @@
            min/max are enforced by blur-time clamping in the component. -->
       <div class="ef-input-wrap">
         <input
+          #nativeInput
           type="text"
           inputmode="decimal"
           class="ef-input"
