@@ -1,3 +1,10 @@
+## 1.0.77 (2026-12-20)
+
+### Fixed
+
+- `ef-inputnumber`: `autofocus` now works in the comptoir variant. The HTML attribute is ignored on an input created after the page loads, so a number cell opened in `ef-order-builder` needed a second click before typing. `focus()` now works in both variants.
+- `ef-inputnumber`, `ef-input-text`: a disabled field with a prefix, suffix or currency addon is grey like a bare disabled field (`.ef-input-group.is-disabled`). It stayed white before, since the group draws the fill.
+
 ## 1.0.76 (2026-12-16)
 
 ### Added

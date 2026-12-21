@@ -7,7 +7,7 @@
       <!-- Comptoir variant with prefix/suffix — wraps the input in
            an .ef-input-group so the addons share the border + focus
            ring with the input. -->
-      <div class="ef-input-group" [class.is-invalid]="isInvalid">
+      <div class="ef-input-group" [class.is-invalid]="isInvalid" [class.is-disabled]="isDisabled()">
         @if (prefix) {
           <span class="ef-input-addon is-prefix" aria-hidden="true">{{ prefix }}</span>
         }

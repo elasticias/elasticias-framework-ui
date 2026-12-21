@@ -1,5 +1,7 @@
 import {
+  AfterViewInit,
   booleanAttribute,
+  ElementRef,
   ChangeDetectorRef,
   Component,
   HostBinding,
@@ -98,9 +100,11 @@ function roundHalfAwayFromZero(value: number, digits: number): number {
 })
 export class EfInputNumberComponent
   extends AbstractEfFormControl
-  implements ControlValueAccessor
+  implements ControlValueAccessor, AfterViewInit
 {
   @ViewChild('inputNumber', { static: false }) inputNumber?: InputNumber;
+  /** The comptoir variant's own `<input>`, with or without addons. */
+  @ViewChild('nativeInput', { static: false }) nativeInput?: ElementRef<HTMLInputElement>;
 
   /* Identity / label / placeholder / aria / required / readonly /
      disabled all inherited from AbstractEfFormControl. */
@@ -494,8 +498,18 @@ export class EfInputNumberComponent
     this.clearEvent.emit();
   }
 
+  /**
+   * `autofocus` on the comptoir variant. The HTML attribute is honoured only on
+   * page load, not on an input created later (a grid cell swapping to an
+   * editor), which then needed a second click before it took keys. PrimeNG
+   * focuses its own input from the bound `[autofocus]`.
+   */
+  ngAfterViewInit(): void {
+    if (this.autofocus && this.variant === 'comptoir') this.focus();
+  }
+
   focus(): void {
-    this.inputNumber?.input?.nativeElement?.focus();
+    (this.nativeInput?.nativeElement ?? this.inputNumber?.input?.nativeElement)?.focus();
   }
 
   clear(): void {
