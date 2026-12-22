@@ -1,3 +1,9 @@
+## 1.0.78 (2026-12-22)
+
+### Added
+
+- `ef-order-builder`: `dateLocked` shows the order date but keeps the picker from opening or clearing it, while the lines stay editable, for a date the host has fixed (a website order keeps its checkout moment). `dateLockedKey` names the i18n hint shown under the locked date. Without the inputs nothing changes.
+
 ## 1.0.77 (2026-12-20)
 
 ### Fixed
