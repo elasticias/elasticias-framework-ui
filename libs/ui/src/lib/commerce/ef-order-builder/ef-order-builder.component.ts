@@ -217,6 +217,14 @@ export class EfOrderBuilderComponent implements OnInit {
   linesLockedKey = input<string | null>(null);
 
   /**
+   * The order date is fixed by the host (a website order keeps the moment the shopper checked out): the picker stays
+   * shown but cannot be opened or cleared, while the rest of the order stays editable.
+   */
+  dateLocked = input<boolean>(false);
+  /** The i18n key of the hint shown under a locked date, saying why. */
+  dateLockedKey = input<string | null>(null);
+
+  /**
    * Locks the discount of some lines and says why: a text takes the place of the percent, and the cell can no longer be
    * edited (a wholesale line at its promo price takes no other discount). Null for a line leaves its percent as it is.
    * A lock that comes while the percent is being typed waits for the cell to close, so it never keeps half a number.

@@ -297,6 +297,20 @@ describe('EfOrderBuilderComponent (delivery amount)', () => {
     expect(el.querySelector('[data-test="lines-locked"]')!.textContent!.trim()).toBe('locked_hint');
   });
 
+  it('a locked date cannot be opened and says why, while the lines stay editable', () => {
+    const fixture = buildWithLine(30);
+    const el = fixture.nativeElement as HTMLElement;
+    expect((el.querySelector('#ob-date') as HTMLButtonElement).disabled).toBe(false);
+    expect(el.querySelector('[data-test="date-locked"]')).toBeNull();
+
+    fixture.componentRef.setInput('dateLocked', true);
+    fixture.componentRef.setInput('dateLockedKey', 'date_hint');
+    fixture.detectChanges();
+    expect((el.querySelector('#ob-date') as HTMLButtonElement).disabled).toBe(true);
+    expect(el.querySelector('[data-test="date-locked"]')!.textContent!.trim()).toBe('date_hint');
+    expect(el.querySelector('.qa-grid')).toBeTruthy();
+  });
+
   it('no host discount, no promotion row and the total is unchanged', () => {
     const fixture = buildWithLine(30);
     fixture.componentRef.setInput('discounts', [{ label: 'Livraison seule', amount: 0 }]);

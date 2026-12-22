@@ -104,7 +104,10 @@
                 placeholderKey="date_select_date"
                 [ngModel]="order().orderDate"
                 (ngModelChange)="updateOrderDate($event)"
-                [disabled]="readonly()" />
+                [disabled]="readonly() || dateLocked()" />
+              @if (dateLocked() && !readonly() && dateLockedKey(); as key) {
+                <span class="ob-date-locked" data-test="date-locked"><i class="pi pi-lock" aria-hidden="true"></i> {{ key | translate }}</span>
+              }
             </div>
           </div>
 
