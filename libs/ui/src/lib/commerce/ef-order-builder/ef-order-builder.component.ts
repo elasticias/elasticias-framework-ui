@@ -74,11 +74,21 @@ function toFee(value: number | null | undefined): number {
   return value;
 }
 
+/**
+ * The narrowest the article column gets on a desktop. Below it the lines table scrolls sideways inside its card
+ * rather than squeezing the product names to nothing beside the docked rail.
+ */
+export const OB_ARTICLE_MIN_WIDTH = 190;
+
+/** The reorder handle's column (ef-data-card's `.tbl-drag-h`), shown while lines may be reordered. */
+const OB_DRAG_HANDLE_WIDTH = 28;
+
 @Component({
   selector: 'ef-order-builder',
   standalone: true,
   templateUrl: 'ef-order-builder.component.html',
   styleUrl: 'ef-order-builder.component.scss',
+  host: { '[style.--ob-lines-min-width]': "linesMinWidth() + 'px'" },
   imports: [
     CommonModule,
     FormsModule,
@@ -490,6 +500,23 @@ export class EfOrderBuilderComponent implements OnInit {
     }
     return cols;
   });
+
+  /**
+   * The lines table's minimum width on a desktop: every fixed column, the reorder handle when it shows, and the
+   * article minimum. Exposed to the stylesheet as `--ob-lines-min-width`.
+   */
+  readonly linesMinWidth = computed(() => {
+    const fixed = this.lineColumns().reduce((sum, col) => sum + (parseInt(col.width ?? '', 10) || 0), 0);
+    const handle = !this.readonly() && !this.linesLocked() ? OB_DRAG_HANDLE_WIDTH : 0;
+    return fixed + handle + OB_ARTICLE_MIN_WIDTH;
+  });
+
+  /**
+   * The docked rail fits a desktop from 1280px, side nav open: it takes a 300 to 340px track and the lines scroll
+   * in their own box below `linesMinWidth`. A host that hid the rail on narrow desktops (1.0.78 and before docked it
+   * in a third, which left the article column 0px wide at 1280) can read this to stop doing so.
+   */
+  readonly dockedRailFits = true;
 
   isEditingCell(item: OrderLineItem, field: EditableLineField): boolean {
     const cell = this.editingCell();

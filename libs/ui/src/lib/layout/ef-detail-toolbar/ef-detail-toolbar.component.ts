@@ -11,7 +11,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { EfViewportService } from '@elasticias/core';
 import { ScreenContext } from '@elasticias/screens';
@@ -85,7 +85,7 @@ import { EfDetailToolbarAction } from './ef-detail-toolbar.types';
 @Component({
   selector: 'ef-detail-toolbar',
   standalone: true,
-  imports: [CommonModule, TranslateModule, EfButtonComponent, EfRowActionsComponent],
+  imports: [CommonModule, NgTemplateOutlet, TranslateModule, EfButtonComponent, EfRowActionsComponent],
   templateUrl: './ef-detail-toolbar.component.html',
   host: { class: 'detail-toolbar' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -207,7 +207,7 @@ export class EfDetailToolbarComponent {
       label: a.label,
       icon: a.icon,
       disabled: !!a.disabled,
-      reasonKey: a.disabled ? a.disabledReasonKey : undefined,
+      reasonKey: a.disabled ? (a.disabledReasonKey ?? a.tooltipKey) : undefined,
       severity: a.severity === 'danger' ? 'danger' : 'default',
       command: () => this.onCustomClick(a),
     }));
@@ -264,6 +264,15 @@ export class EfDetailToolbarComponent {
     if (action.disabled) return;
     action.command?.();
     this.customAction.emit(action);
+  }
+
+  /** Key of the `title` on the wrapper around a disabled inline action:
+   *  PrimeNG shows no tooltip on a disabled button, so the reason would
+   *  otherwise be lost on desktop. Only for actions that declare a
+   *  `tooltipKey`, so screens that never set one render as before. */
+  disabledTitleKey(action: EfDetailToolbarAction): string | undefined {
+    if (!action.disabled || !action.tooltipKey) return undefined;
+    return action.disabledReasonKey ?? action.tooltipKey;
   }
 
   /* ── Internals ──────────────────────────────────────────────── */
