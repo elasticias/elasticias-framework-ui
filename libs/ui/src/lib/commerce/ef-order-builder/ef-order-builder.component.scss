@@ -73,9 +73,10 @@
       gap: var(--s-3);
       align-items: start;
 
-      // 2/3 main + 1/3 rail
+      // Lines + a bounded rail: 300px at a 1280px window with the side nav open, 340px once there is room. A third of
+      // the builder (the old 2fr/1fr) left the article column 0px wide at 1280.
       @media (min-width: 1280px) {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) clamp(300px, 26%, 340px);
       }
     }
 
@@ -962,3 +963,12 @@
   color: var(--text-mute);
 }
 
+// ── Desktop lines: the article column keeps OB_ARTICLE_MIN_WIDTH beside the docked rail ──
+// The table gets a minimum width (the host's --ob-lines-min-width) and pans inside ef-data-card's own .tbl-scroll,
+// never widening the page. Desktop only, and last so it wins: a tablet and a phone keep today's layout (the
+// drawer rail, and the card layout under 768px).
+@media (min-width: 1280px) {
+  :host ::ng-deep ef-data-card .tbl {
+    min-width: var(--ob-lines-min-width);
+  }
+}
