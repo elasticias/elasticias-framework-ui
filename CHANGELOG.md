@@ -1,3 +1,14 @@
+## 1.0.79 (2026-12-26)
+
+### Added
+
+- `EfDetailToolbarAction.tooltipKey`: an i18n key the detail toolbar shows as the action's tooltip on desktop, and as its disabled reason when the action is off. Actions without it are unchanged.
+- `ef-order-builder`: `dockedRailFits` tells the host that the docked summary rail fits every desktop width, so it can drop its own width check.
+
+### Changed
+
+- `ef-order-builder`: from 1280px the docked rail takes `clamp(300px, 26%, 340px)` instead of a third of the builder, and the lines table keeps a minimum width (fixed columns, drag handle, a 190px article column) and scrolls inside its own container when its column is narrower. The page never widens. Tablet and phone keep the drawer.
+
 ## 1.0.78 (2026-12-22)
 
 ### Added
