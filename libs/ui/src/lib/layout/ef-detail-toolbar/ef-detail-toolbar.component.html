@@ -17,6 +17,19 @@
          its label key, so it keeps a name when a phone shows only its icon;
          a keepInView action keeps its visible label there too. -->
     @for (action of (overflowing() ? keptInView() : visibleCustomActions()); track trackByAction($index, action)) {
+        <!-- A disabled button gets no PrimeNG tooltip (it takes no pointer
+             events), so its reason sits in a title on a wrapper instead.
+             Only actions with a tooltipKey get the wrapper. -->
+        @if (disabledTitleKey(action); as titleKey) {
+            <span class="action-reason" [attr.title]="titleKey | translate">
+                <ng-container *ngTemplateOutlet="customButton; context: { $implicit: action }" />
+            </span>
+        } @else {
+            <ng-container *ngTemplateOutlet="customButton; context: { $implicit: action }" />
+        }
+    }
+
+    <ng-template #customButton let-action>
         <ef-button
             variant="comptoir"
             size="small"
@@ -25,11 +38,12 @@
             [label]="action.label"
             [labelKey]="action.labelKey"
             [ariaLabelKey]="action.labelKey || action.label"
+            [tooltipKey]="action.tooltipKey"
             [styleClass]="action.keepInView ? 'btn--keep-label' : undefined"
             [disabled]="!!action.disabled"
             (clickEvent)="onCustomClick(action)"
         />
-    }
+    </ng-template>
 
     <!-- Full-template escape hatch — anything projected here renders
          after the customActions array, before the standard group. -->

@@ -52,6 +52,16 @@ export interface EfDetailToolbarAction {
     disabledReasonKey?: string;
 
     /**
+     * Translation key for a hover hint, translated by the toolbar. On desktop
+     * and tablet the enabled button shows it as its tooltip (in place of the
+     * label). A disabled button gets no tooltip from PrimeNG, so the toolbar
+     * puts `disabledReasonKey ?? tooltipKey` in a `title` on a wrapper around
+     * it; in the phone overflow menu the same text is the disabled reason.
+     * Absent, the toolbar behaves as it did before the key existed.
+     */
+    tooltipKey?: string;
+
+    /**
      * If set, the action is hidden unless the bound `ScreenContext`
      * grants this permission. Actions with no `permission` always
      * show (subject to `visible`).
