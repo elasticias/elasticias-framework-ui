@@ -1,0 +1,366 @@
+/* The "Dans cette page" outline. Two layouts, picked by EfViewportService
+   (host classes, not media queries, so the template and the CSS agree):
+   --rail  desktop ≥1280px: a sticky 240 to 264px card at the inline end.
+   --bar   tablet and phone: a sticky bar under the toolbar, opening the
+           list in ef-bottom-sheet with 48px rows.
+   --ef-page-outline-top is the measured CSS `top` that pins it under the
+   sticky detail toolbar. Logical properties only, so RTL mirrors with no
+   override: the rail and the active bar move to the other side in Arabic.
+
+   Colour: the card is --cr-spring-paper at 7 percent on --paper-alt, the
+   rail --ink-300, the active item --ink-900 with a 3px --cr-spring-paper
+   bar, inactive items --ink-600. The ink ramp does not flip with the
+   theme, so the dark block at the end restates text, rail and accent. */
+
+:host {
+  --ef-outline-accent: var(--cr-spring-paper, #007a5a);
+  --ef-outline-bg: color-mix(in srgb, var(--ef-outline-accent) 7%, var(--paper-alt));
+  --ef-outline-hover: color-mix(in srgb, var(--ef-outline-accent) 7%, transparent);
+  --ef-outline-rule: color-mix(in srgb, var(--ef-outline-accent) 18%, var(--paper-alt));
+  --ef-outline-rail: var(--ink-300);
+  --ef-outline-text: var(--ink-900);
+  --ef-outline-mute: var(--ink-600);
+  --ef-outline-track: var(--paper-alt);
+  --ef-outline-on-accent: #fff;
+  --ef-outline-row: 32px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.ef-page-outline__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.ef-page-outline__end {
+  height: 1px;
+  margin-block-start: calc(-1 * var(--s-3));
+}
+
+/* ──────────── The card ──────────── */
+.ef-page-outline__panel {
+  min-width: 0;
+  padding: 16px 16px 14px;
+  border-radius: var(--r-lg);
+  background: var(--ef-outline-bg);
+  color: var(--ef-outline-text);
+}
+
+.ef-page-outline__title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ef-outline-text);
+}
+
+.ef-page-outline__progress {
+  display: grid;
+  gap: 6px;
+  margin-block-end: 12px;
+}
+
+.ef-page-outline__progress-text {
+  justify-self: end;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ef-outline-text);
+}
+
+.ef-page-outline__track {
+  display: block;
+  height: 6px;
+  min-width: 0;
+  border-radius: 6px;
+  background: var(--ef-outline-track);
+  overflow: hidden;
+}
+
+.ef-page-outline__track-fill {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--ef-outline-accent);
+  transition: inline-size var(--t-base, 260ms) var(--ease-out, ease-out);
+}
+
+.ef-page-outline__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-inline-start: 2px solid var(--ef-outline-rail);
+}
+
+.ef-page-outline__entry {
+  min-width: 0;
+}
+
+/* The active bar overlays the rail: the item sits over it by 2px. */
+.ef-page-outline__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--ef-outline-row);
+  padding-block: 5px;
+  padding-inline: 12px 10px;
+  margin-inline-start: -2px;
+  border-inline-start: 2px solid transparent;
+  border-start-end-radius: var(--r-sm, 8px);
+  border-end-end-radius: var(--r-sm, 8px);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ef-outline-mute);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--t-fast, 140ms) var(--ease-out, ease-out),
+    background-color var(--t-fast, 140ms) var(--ease-out, ease-out);
+}
+
+.ef-page-outline__item.is-sub {
+  padding-inline-start: 26px;
+  font-size: 12.5px;
+}
+
+.ef-page-outline__item:hover {
+  color: var(--ef-outline-text);
+  background: var(--ef-outline-hover);
+}
+
+/* Focus in ink, inside the row, never colour alone. */
+.ef-page-outline__item:focus-visible {
+  outline: 2px solid var(--ef-outline-text);
+  outline-offset: -2px;
+  color: var(--ef-outline-text);
+}
+
+.ef-page-outline__item.is-active {
+  border-inline-start: 3px solid var(--ef-outline-accent);
+  padding-inline-start: 11px;
+  font-weight: 700;
+  color: var(--ef-outline-text);
+}
+
+.ef-page-outline__item.is-active.is-sub {
+  padding-inline-start: 25px;
+}
+
+.ef-page-outline__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ef-page-outline__tick {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ef-outline-accent);
+  color: var(--ef-outline-on-accent);
+}
+
+.ef-page-outline__tick svg {
+  width: 10px;
+  height: 10px;
+}
+
+.ef-page-outline__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ──────────── Rail (desktop) ──────────── */
+:host(.ef-page-outline--rail) {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 264px);
+  column-gap: var(--s-5);
+  align-items: start;
+}
+
+:host(.ef-page-outline--rail) .ef-page-outline__rail {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--ef-page-outline-top, 0px) + var(--s-3));
+  max-height: calc(100dvh - var(--ef-page-outline-top, 0px) - 160px);
+  overflow-y: auto;
+  min-width: 0;
+  border-radius: var(--r-lg);
+}
+
+:host(.ef-page-outline--rail) .ef-page-outline__content {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* ──────────── Compact (dense detail screens) ──────────── */
+:host(.ef-page-outline--compact) {
+  --ef-outline-row: 26px;
+}
+
+:host(.ef-page-outline--compact) .ef-page-outline__panel {
+  padding: 12px;
+}
+
+:host(.ef-page-outline--compact) .ef-page-outline__title {
+  margin-block-end: 8px;
+  font-size: 12px;
+}
+
+:host(.ef-page-outline--compact) .ef-page-outline__item {
+  padding-block: 3px;
+  font-size: 12.5px;
+}
+
+/* ──────────── Bar (tablet and phone) ──────────── */
+/* A full-bleed band under the toolbar: the negative margins cancel the
+   scroller's gutter (24px, 16px on a phone) and the screen's 12px row gap,
+   as `ef-section-nav`'s chip bar does, so it reads as the toolbar's second
+   row and sticks right beneath it. */
+.ef-page-outline__bar {
+  appearance: none;
+  position: sticky;
+  top: var(--ef-page-outline-top, 0px);
+  z-index: 7;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  min-height: var(--hit-touch, 48px);
+  margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-6)) 0;
+  padding: 8px var(--s-6) 10px;
+  border: 0;
+  border-block-end: 1px solid var(--ef-outline-rule);
+  background: var(--ef-outline-bg);
+  color: var(--ef-outline-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ef-page-outline__bar:focus-visible {
+  outline: 2px solid var(--ef-outline-text);
+  outline-offset: -2px;
+}
+
+.ef-page-outline__bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 32px;
+}
+
+.ef-page-outline__bar-text {
+  flex: 1 1 auto;
+  display: grid;
+  min-width: 0;
+}
+
+.ef-page-outline__kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ef-outline-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The section being read: one line, whatever its length. */
+.ef-page-outline__current {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ef-page-outline__chevron {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+
+/* In the sheet: the list on the sheet's own ground, 48px rows. */
+.ef-page-outline__panel--sheet {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ef-page-outline__panel--sheet .ef-page-outline__title {
+  font-size: 17px;
+  margin-block-end: 14px;
+}
+
+.ef-page-outline__panel--sheet .ef-page-outline__progress-text {
+  font-size: 13px;
+}
+
+.ef-page-outline__panel--sheet .ef-page-outline__track {
+  background: var(--rule);
+}
+
+.ef-page-outline__panel--sheet .ef-page-outline__item {
+  min-height: var(--hit-touch, 48px);
+  font-size: 15px;
+}
+
+.ef-page-outline__panel--sheet .ef-page-outline__tick {
+  width: 20px;
+  height: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ef-page-outline__item,
+  .ef-page-outline__track-fill {
+    transition: none;
+  }
+}
+
+/* Touch tier: a coarse pointer gets 48px rows at every width. */
+@media (pointer: coarse) {
+  .ef-page-outline__item {
+    min-height: var(--hit-touch, 48px);
+  }
+}
+
+/* Dark theme: the ink ramp holds still, so name the flipping aliases; the
+   accent moves to --cr-spring, the brand green made for ink grounds. */
+:host-context(.p-dark) {
+  --ef-outline-accent: var(--cr-spring, #00d19a);
+  --ef-outline-rail: var(--ink-600);
+  --ef-outline-text: var(--text);
+  --ef-outline-mute: var(--ink-300);
+  --ef-outline-track: color-mix(in srgb, var(--ink-50) 12%, transparent);
+  --ef-outline-on-accent: var(--ink-900);
+}
+
+/* Phone (EfViewportService ≤767px), last so it wins over the bar rules:
+   the scroller's gutter is 16px there. */
+:host(.ef-page-outline--phone) .ef-page-outline__bar {
+  margin-inline: calc(-1 * var(--s-4));
+  padding-inline: var(--s-4);
+}
