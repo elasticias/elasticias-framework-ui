@@ -240,12 +240,17 @@ export class EfScrollSpy {
         return chrome + (this.options.extraHead?.() ?? 0) + this.options.offset();
     }
 
-    /** The toolbar pins flush at the scrollport top by cancelling the padding (see `.detail-toolbar`); the list pins under it. */
+    /**
+     * A sticky `top` counts from the scroller's content box, below its padding.
+     * The toolbar pins flush at the scrollport top by cancelling the padding
+     * (see `.detail-toolbar`) and the list pins under it; with no toolbar the
+     * list cancels the padding itself, or scrolled content shows above it.
+     */
     private measureChrome(): void {
         const win = this.doc.defaultView;
         const padTop = this.root && win ? parseFloat(win.getComputedStyle(this.root).paddingTop) || 0 : 0;
-        const height = this.chrome?.offsetHeight ?? 0;
-        this._stickyTop.set(Math.max(0, height) - (height ? padTop : 0));
+        const height = Math.max(0, this.chrome?.offsetHeight ?? 0);
+        this._stickyTop.set(height - padTop);
     }
 
     private scrollTo(el: HTMLElement, behavior: ScrollBehavior): void {
