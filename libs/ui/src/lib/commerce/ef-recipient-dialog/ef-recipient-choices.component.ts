@@ -95,7 +95,7 @@ export interface EfRecipientChoice {
             border-color: var(--ink-400);
         }
         .ef-recipient-choice:focus-visible {
-            outline: 2px solid var(--tenant-400);
+            outline: 2px solid var(--focus-ring);
             outline-offset: 2px;
         }
         .ef-recipient-choice.is-checked {

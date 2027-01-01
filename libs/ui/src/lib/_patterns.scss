@@ -94,6 +94,14 @@
   transform: scale(0.97);
 }
 
+/* `.btn` had no focus style of its own, so a keyboard user saw whatever the
+   browser drew, or nothing on the primary button, whose default ring is the
+   same ink as its fill. One ring, offset so it clears the fill. */
+.btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* Disabled state — the Comptoir `.btn` had none, so a disabled button
    (ef-button comptoir variant or an ef-dialog action with `disabled: true`)
    stayed at full colour with no affordance. Dim it and block the pointer.
@@ -135,7 +143,7 @@
 .btn-ghost {
   background: var(--paper-alt);
   color: var(--text);
-  border-color: var(--rule);
+  border-color: var(--rule-control);
 }
 
 .btn-ghost:hover {
@@ -186,7 +194,7 @@
 .pill-group {
   display: inline-flex;
   background: var(--paper-alt);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-pill);
   padding: 4px;
   gap: 2px;
@@ -243,6 +251,11 @@
   font-weight: 700;
   letter-spacing: -0.005em;
   white-space: nowrap;
+  /* A 1px edge in the chip's own hue, so a chip keeps its shape where its
+     tint is close to the card (refunded is 1.25:1 on white). Inset, so it
+     adds no size and rows do not move. Tint plus edge, never a full fill:
+     a list carries two chips per row and full fills bury the order number. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 38%, transparent);
 }
 
 .chip-pending {
@@ -443,7 +456,7 @@
 }
 
 .smart-bar .search:focus-within {
-  outline: 2px solid color-mix(in srgb, var(--ink-active) 35%, transparent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: var(--r-xl);
 }
@@ -509,7 +522,7 @@
   font-weight: 600;
   color: var(--text);
   background: var(--paper-alt);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-pill);
   padding: 7px 12px;
   display: inline-flex;
@@ -575,7 +588,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: rgba(15, 17, 21, 0.08);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
   display: inline-grid;
   place-items: center;
   color: var(--text);
@@ -584,10 +597,10 @@
 }
 
 .f-pill .clear:hover {
-  background: rgba(15, 17, 21, 0.18);
+  background: color-mix(in srgb, var(--text) 18%, transparent);
 }
 .f-pill.active .clear {
-  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--paper) 16%, transparent);
   color: var(--paper);
 }
 
@@ -832,7 +845,7 @@
 }
 
 .tbl thead th .tbl-sort:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--ink-active) 40%, transparent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: var(--r-sm);
 }
@@ -848,7 +861,7 @@
 /* The row itself is focusable when it opens, so it needs a visible ring.
    Enter activates it; the double-click stays for the mouse. */
 .tbl tbody tr.is-row-clickable:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--ink-active) 40%, transparent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -1036,7 +1049,7 @@
 .ef-theme-toggle:focus-visible,
 .ef-app-top__logout:focus-visible,
 .ef-app-top__action:focus-visible {
-  outline: 2px solid var(--tenant-400);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   color: var(--text);
 }
@@ -1431,7 +1444,7 @@
   appearance: none;
   width: 16px;
   height: 16px;
-  border: 1.5px solid var(--ink-300);
+  border: 1.5px solid var(--rule-control);
   border-radius: 5px;
   background: var(--paper-alt);
   cursor: pointer;
@@ -1544,7 +1557,7 @@
   --ef-row-trigger-h: 28px;
   appearance: none;
   background: var(--paper-alt);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   box-sizing: border-box;
   width: var(--ef-row-trigger-w);
   height: var(--ef-row-trigger-h);
@@ -1907,7 +1920,7 @@
   font-weight: 600;
   color: var(--text);
   background: var(--paper-alt);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-pill);
   padding: 8px 14px;
   display: inline-flex;
@@ -1986,7 +1999,7 @@
   font-weight: 600;
   color: var(--text);
   background: var(--paper-alt);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-md);
   padding: 0 14px;
   width: 100%;
@@ -2510,7 +2523,7 @@
   font-family: var(--font-mono);
   font-size: 12.5px;
   background: var(--paper);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-md);
   padding: 7px 10px;
   color: var(--text);
@@ -3375,7 +3388,7 @@
   box-sizing: border-box;
   padding: 0 12px;
   background: var(--paper-alt);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-md);
   color: var(--text);
   outline: 0;
@@ -3507,7 +3520,7 @@
 .ef-checkbox-native .ef-checkbox-box {
   width: 18px;
   height: 18px;
-  border: 1.5px solid var(--rule);
+  border: 1.5px solid var(--rule-control);
   border-radius: var(--r-sm);
   background: var(--paper-alt);
   display: inline-grid;
@@ -3567,7 +3580,7 @@
   display: flex;
   align-items: stretch;
   background: var(--paper-alt);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-md);
   overflow: hidden;
   /* border-box, as .ef-input: the 1px border sits inside --hit-field, so
@@ -3727,7 +3740,7 @@
 }
 
 .ef-input-group .ef-input-action:focus-visible {
-  outline: 2px solid var(--tenant-400);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -3775,7 +3788,7 @@ input.ef-input[type='number'] {
   width: 100%;
   min-width: 200px;
   background: var(--paper-alt);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-md);
   min-height: var(--hit-field);
   padding-block: 0;
@@ -4084,7 +4097,7 @@ input.ef-input[type='number'] {
 }
 
 .es .p-multiselect-token-icon:hover {
-  background: rgba(15, 17, 21, 0.12);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
   color: var(--text);
 }
 
@@ -4143,7 +4156,7 @@ input.ef-input[type='number'] {
   font: inherit;
   font-size: 13px;
   background: var(--paper);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-md);
   padding: 7px 30px 7px 32px;
   color: var(--text);
@@ -4417,7 +4430,7 @@ input.ef-input[type='number'] {
 
 .es-dialog .p-dialog-header-icon:focus-visible,
 .es-dialog .p-dialog-close-button:focus-visible {
-  outline: 2px solid var(--tenant-400);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -4618,7 +4631,7 @@ input.ef-input[type='number'] {
 .es-confirm .p-dialog-footer .p-confirmdialog-reject-button {
   background: var(--paper-alt);
   color: var(--text);
-  border-color: var(--rule);
+  border-color: var(--rule-control);
 }
 
 .es-confirm .p-dialog-footer .p-confirmdialog-reject-button:hover {
@@ -4628,7 +4641,7 @@ input.ef-input[type='number'] {
 
 .es-confirm .p-confirmdialog-accept-button:focus-visible,
 .es-confirm .p-confirmdialog-reject-button:focus-visible {
-  outline: 2px solid var(--tenant-400);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -4684,7 +4697,7 @@ input.ef-input[type='number'] {
 }
 
 .es-dialog .es-dialog__close:focus-visible {
-  outline: 2px solid var(--tenant-400);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -5305,7 +5318,7 @@ input.ef-input[type='number'] {
   padding-block: 0;
   padding-inline: 12px;
   background: var(--paper-alt);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-md);
   color: var(--text);
   box-shadow: none;

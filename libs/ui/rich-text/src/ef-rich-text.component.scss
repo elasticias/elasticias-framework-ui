@@ -24,7 +24,7 @@ ef-rich-text .ef-rich-text__label {
 
 ef-rich-text .ef-rich-text__box {
   min-width: 0;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-md);
   background: var(--paper);
   /* No overflow here: Quill draws the link bubble inside the editing area,
@@ -215,7 +215,7 @@ ef-rich-text .ql-snow .ql-tooltip {
 }
 
 ef-rich-text .ql-snow .ql-tooltip input[type='text'] {
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-sm);
   background: var(--paper);
   color: var(--text);
