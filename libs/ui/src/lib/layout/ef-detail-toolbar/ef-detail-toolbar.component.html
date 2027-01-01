@@ -41,6 +41,7 @@
             [tooltipKey]="action.tooltipKey"
             [styleClass]="action.keepInView ? 'btn--keep-label' : undefined"
             [disabled]="!!action.disabled"
+            [kb]="action.kb"
             (clickEvent)="onCustomClick(action)"
         />
     </ng-template>

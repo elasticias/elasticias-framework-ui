@@ -2,6 +2,7 @@
 
 ### Added
 
+- Knowledge-base anchors: optional `kb?: string` on `EfDetailToolbarAction` (so also `EfSearchToolbarAction`, its alias) and on `EfRowAction`, and a `kb` input on `ef-button`. It renders as `data-kb` on the element the user clicks: the action's `<button>` in `ef-detail-toolbar` and `ef-search-toolbar` (including a phone `keepInView` action), the menu item when a phone moves the action into the overflow menu, and the `<button>` inside `ef-button` in both variants (the PrimeNG variant through p-button's `pt.root`). No visual change; without `kb`, no attribute. The toolbars' standard Save, Print, Duplicate and Delete buttons take no `kb` yet: out of scope for this change.
 - `ef-page-outline`: `progressLabelKey` (default `page_outline_progress_label`), a visible label at the start of the progress line, before the count ("Votre progression · 3 sur 8"), shown only with `[progress]`. The track is now a `progressbar` named by that label, with the count as its value, in the desktop card and in the phone sheet (the track inside the phone bar button stays decorative). Apps add `page_outline_progress_label` to `fr.json` ("Votre progression") and `ar.json` ("تقدّمك").
 
 ### Fixed

@@ -43,6 +43,7 @@
                         [attr.aria-describedby]="action.disabled && action.reasonKey ? reasonId($index) : null"
                         [attr.title]="action.disabled && action.reasonKey ? (action.reasonKey | translate) : null"
                         role="menuitem"
+                        [attr.data-kb]="action.kb || null"
                         (click)="runCommand(action, $event)"
                     >
                         @if (action.icon) {
