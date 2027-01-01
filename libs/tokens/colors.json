@@ -28,7 +28,8 @@
     "marketing": "#7a4665",
     "store":     "#5d3aa3",
     "finance":   "#0d6e6a",
-    "admin":     "#0f1115"
+    "admin":     "#0f1115",
+    "help":      "#007a5a"
   },
 
   "status": {

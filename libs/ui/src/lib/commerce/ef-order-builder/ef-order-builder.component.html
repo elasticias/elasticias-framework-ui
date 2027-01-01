@@ -195,7 +195,7 @@
 
         <div tbl-head-info class="ob-lines-head">
           <span class="strong">{{ 'order_builder.lines' | translate }}</span>
-          <span class="meta">· {{ orderLines().length }}</span>
+          <span class="count-badge">{{ orderLines().length }}</span>
           @if (linesLocked() && linesLockedKey(); as key) {
             <span class="locked" data-test="lines-locked"><i class="pi pi-lock" aria-hidden="true"></i> {{ key | translate }}</span>
           }
@@ -436,7 +436,7 @@
   <button type="button" class="ob-backdrop" aria-hidden="true" tabindex="-1" (click)="toggleRail(false)"></button>
   <div class="ob-fab" role="status">
     <div class="ft">
-      <span class="k">{{ 'order_builder.total_units' | translate }} · {{ productsSummary().totalCount }}</span>
+      <span class="k">{{ 'order_builder.total_units' | translate }} ({{ productsSummary().totalCount }})</span>
       <span class="vv">{{ finalTotal() | number: '1.2-2' : locale() }}<span class="cur">{{ currency() }}</span></span>
     </div>
     <button type="button" class="open" (click)="toggleRail(true)">

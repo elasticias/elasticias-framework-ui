@@ -696,10 +696,9 @@ export class EfDataCardComponent<TRow = any> implements AfterContentInit {
     }
 
     /**
-     * Whether a cell has anything to show. The mobile secondary line joins its
-     * parts with a "·" drawn before every part but the first, so an empty part
-     * left a dangling separator; skipping it keeps separators between present
-     * values only. A column with a custom body template is always present (the
+     * Whether a cell has anything to show. The mobile secondary line puts one
+     * part per line with no separator glyph, so an empty part would leave a
+     * blank line; skipping it keeps only the present values. A column with a custom body template is always present (the
      * template decides what to render); a boolean always renders a glyph.
      */
     hasCellContent(row: TRow, col: EfDataCardColumn): boolean {

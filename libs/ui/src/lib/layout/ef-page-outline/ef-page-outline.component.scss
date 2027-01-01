@@ -296,6 +296,11 @@
 }
 
 .ef-page-outline__kicker {
+  /* Title and progress sit apart by space, not a typed dot. The title gives
+     way first, so "3 sur 8" stays whole on a narrow phone. */
+  display: flex;
+  gap: var(--s-2);
+  min-width: 0;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -304,6 +309,16 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.ef-page-outline__kicker-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ef-page-outline__kicker-progress {
+  flex: 0 0 auto;
 }
 
 /* The section being read: one line, whatever its length. */

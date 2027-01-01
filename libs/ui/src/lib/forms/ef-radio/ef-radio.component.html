@@ -27,6 +27,7 @@
         [ngModelOptions]="{ standalone: true }"
         (ngModelChange)="handleChange($event)"
         [disabled]="isOptionDisabled(opt)"
+        [autofocus]="false"
       />
       <label class="ef-radio-option-label" [for]="optionId(i)" [class.is-disabled]="isOptionDisabled(opt)">
         {{ optionLabelOf(opt) }}
