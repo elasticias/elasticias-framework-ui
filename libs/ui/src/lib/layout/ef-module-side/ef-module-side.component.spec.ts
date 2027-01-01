@@ -147,8 +147,8 @@ describe('EfModuleSideComponent keeps the current screen in view', () => {
         const original = globalThis.ResizeObserver;
         globalThis.ResizeObserver = class {
             constructor(cb: () => void) { resize = cb; }
-            observe() {}
-            disconnect() {}
+            observe(): void { /* the test fires the callback itself */ }
+            disconnect(): void { /* nothing observed */ }
         } as unknown as typeof ResizeObserver;
         try {
             TestBed.configureTestingModule({
