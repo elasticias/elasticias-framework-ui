@@ -1,4 +1,4 @@
-import { comboFromEvent, isTypingTarget, normaliseKeys } from './shortcut-keys';
+import { comboFromEvent, isTypingTarget, normaliseKeys, unreachableShiftSymbol } from './shortcut-keys';
 
 function event(init: Partial<{
     code: string;
@@ -67,6 +67,14 @@ describe('comboFromEvent', () => {
             expect(comboFromEvent(event({ code: 'Period', key: '/', ctrlKey: true, shiftKey: true }), false)).toBe('mod+/');
         });
 
+        it('CSA (Canadian French) Shift+Digit6 (prints "?") is "?"', () => {
+            expect(comboFromEvent(event({ code: 'Digit6', key: '?', shiftKey: true }), false)).toBe('?');
+        });
+
+        it('QWERTZ Ctrl+Shift+Digit7 (prints "/") is mod+/', () => {
+            expect(comboFromEvent(event({ code: 'Digit7', key: '/', ctrlKey: true, shiftKey: true }), false)).toBe('mod+/');
+        });
+
         it('macOS AZERTY Cmd+Shift+Period (prints "/") is mod+/', () => {
             expect(comboFromEvent(event({ code: 'Period', key: '/', metaKey: true, shiftKey: true }), true)).toBe('mod+/');
         });
@@ -76,6 +84,17 @@ describe('comboFromEvent', () => {
         it('an AZERTY letter resolves by code, as before (KeyQ printing "a" is q)', () => {
             expect(comboFromEvent(event({ code: 'KeyQ', key: 'a' }), false)).toBe('q');
             expect(comboFromEvent(event({ code: 'KeyD', key: 'D', shiftKey: true }), false)).toBe('shift+d');
+        });
+
+        it('an unshifted AZERTY KeyM (prints ",") stays m, and mod+m', () => {
+            expect(comboFromEvent(event({ code: 'KeyM', key: ',' }), false)).toBe('m');
+            expect(comboFromEvent(event({ code: 'KeyM', key: ',', ctrlKey: true }), false)).toBe('mod+m');
+        });
+
+        it('an Arabic combining mark typed with Shift on a letter key stays shift+<code letter>', () => {
+            // Arabic layout: Shift+KeyQ types fatha (U+064E), Shift+KeyW tanwin fath (U+064B).
+            expect(comboFromEvent(event({ code: 'KeyQ', key: '\u064E', shiftKey: true }), false)).toBe('shift+q');
+            expect(comboFromEvent(event({ code: 'KeyW', key: '\u064B', shiftKey: true }), false)).toBe('shift+w');
         });
 
         it('an AZERTY digit key resolves by code whatever it prints (Digit1 printing "&" is 1)', () => {
@@ -105,6 +124,22 @@ describe('normaliseKeys', () => {
         expect(normaliseKeys('mod+shift+/')).toBe('mod+?');
         expect(normaliseKeys('?')).toBe('?');
         expect(normaliseKeys('mod+/')).toBe('mod+/');
+    });
+});
+
+describe('unreachableShiftSymbol', () => {
+    it('flags shift with a single symbol, which the dispatcher never produces', () => {
+        expect(unreachableShiftSymbol('shift+=')).toBe(true);
+        expect(unreachableShiftSymbol('mod+shift+,')).toBe(true);
+    });
+
+    it('does not flag the rewritten shift+/, letters, digits, named keys or Alt combos', () => {
+        expect(unreachableShiftSymbol('shift+/')).toBe(false);
+        expect(unreachableShiftSymbol('shift+d')).toBe(false);
+        expect(unreachableShiftSymbol('shift+1')).toBe(false);
+        expect(unreachableShiftSymbol('shift+enter')).toBe(false);
+        expect(unreachableShiftSymbol('shift+alt+,')).toBe(false);
+        expect(unreachableShiftSymbol('?')).toBe(false);
     });
 });
 

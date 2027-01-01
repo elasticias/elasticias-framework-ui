@@ -44,16 +44,6 @@ const KEY_GLYPHS: Record<string, string> = {
 };
 
 /**
- * A produced character that stands in for the whole combo. Shift plus the
- * physical `/` key always reads as the question mark it prints. Showing
- * it as `'Shift' + '/'` would describe the keys pressed rather than the
- * shortcut a person recognises.
- */
-const SHIFTED_SYMBOL_GLYPHS: Record<string, string> = {
-    '/': '?',
-};
-
-/**
  * Formats a `keys` registration for display. One registration, correct on
  * both platforms:
  *
@@ -70,10 +60,7 @@ export function formatShortcut(keys: string, mac: boolean = isMacPlatform): stri
     const key = tokens[tokens.length - 1];
     const modifiers = tokens.slice(0, -1);
 
-    if (modifiers.length === 1 && modifiers[0] === 'shift' && SHIFTED_SYMBOL_GLYPHS[key]) {
-        return SHIFTED_SYMBOL_GLYPHS[key];
-    }
-
+    // `shift+/` needs no case of its own: normaliseKeys already reads it as `?`.
     const displayKey = KEY_GLYPHS[key] ?? key.toUpperCase();
 
     if (mac) {
