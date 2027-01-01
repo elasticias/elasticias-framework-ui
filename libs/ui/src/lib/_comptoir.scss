@@ -44,6 +44,11 @@
   --m-store:     #5d3aa3;
   --m-finance:   #0d6e6a;
   --m-admin:     #0f1115;
+  /* Help (knowledge base): the same green-teal as `--cr-spring-paper`, which
+     the guides already use for their ticks and borders, so the module reads
+     as one colour. 5.34:1 on white and 4.81:1 on --paper, the band pos
+     (5.39 / 4.85) already sits in; distinct in hue from finance's blue-teal. */
+  --m-help:      #007a5a;
 
   /* ── Crescilio brand colours ─────────────────────────────────────
      These are the Crescilio brand colours: one per product, plus a
@@ -332,6 +337,7 @@
 [data-module="store"]     { --module: var(--m-store); }
 [data-module="finance"]   { --module: var(--m-finance); }
 [data-module="admin"]     { --module: var(--m-admin); }
+[data-module="help"]      { --module: var(--m-help); }
 
 /* ── Reduced motion ────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {

@@ -31,7 +31,8 @@ export type EfTabsModule =
     | 'marketing'
     | 'store'
     | 'finance'
-    | 'admin';
+    | 'admin'
+    | 'help';
 
 export interface EfTabItem<T = string> {
     value: T;

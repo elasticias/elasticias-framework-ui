@@ -242,6 +242,7 @@
 :host[data-module='store']     { --module: var(--m-store); }
 :host[data-module='finance']   { --module: var(--m-finance); }
 :host[data-module='admin']     { --module: var(--m-admin); }
+:host[data-module='help']      { --module: var(--m-help); }
 
 /* ──────────── Overflow fades ──────────── */
 :host(.ef-tabs--overflow) {
