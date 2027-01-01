@@ -54,9 +54,9 @@
                         <div class="label">{{ row.operationLabel }}</div>
                         <div class="meta">
                             @if (row.entry.userName) {
-                                <span class="strong">{{ row.entry.userName }}</span> ·
+                                <span class="strong">{{ row.entry.userName }}</span>
                             }
-                            {{ formatWhen(row.entry.occurredAt) }}
+                            <span class="when">{{ formatWhen(row.entry.occurredAt) }}</span>
                         </div>
 
                         @if (row.entry.operation === 'status_changed' && (row.entry.fromStatus || row.entry.toStatus)) {

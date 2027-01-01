@@ -169,3 +169,18 @@
     }
   }
 }
+
+// Who and when, side by side: apart by space, not a typed dot, and free to
+// wrap on a phone. The date stays in the line's muted colour.
+.timeline .body .meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-2);
+  min-width: 0;
+
+  .strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

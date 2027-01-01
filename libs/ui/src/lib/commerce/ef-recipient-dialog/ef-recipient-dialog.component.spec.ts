@@ -166,7 +166,7 @@ describe('EfRecipientDialogComponent', () => {
         expect(t.choice('a-office')?.getAttribute('aria-checked')).toBe('false');
         expect(t.field('street')).toBeNull();
         // Each part of an address line is bidi-isolated, so it keeps its place in RTL.
-        expect(t.choice('a-home')?.textContent).toContain('\u2068Salma Ait Ali\u2069 · \u206812 rue des Orangers\u2069');
+        expect(t.choice('a-home')?.textContent).toContain('\u2068Salma Ait Ali\u2069, \u206812 rue des Orangers\u2069');
 
         await t.receivedVia('whatsapp');
         expect(t.confirmBtn().disabled).toBe(false);

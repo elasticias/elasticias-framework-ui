@@ -239,6 +239,27 @@
   opacity: 0.75;
 }
 
+/* ──────────── COUNT BADGE ───────────────────────────────────────────
+   A count after a label ("Lignes 4"), as a small mono pill rather than a
+   typed "·". The same look as the ef-tabs count. */
+
+.count-badge {
+  display: inline-block;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  min-width: 20px;
+  padding: 1px 7px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--text-mute);
+}
+
 /* ──────────── CHIP ──────────────────────────────────────────────── */
 
 .chip {
@@ -984,17 +1005,16 @@
 
 .ef-build-stamp {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  /* Owner and build sit apart by space, not a typed dot. */
+  gap: var(--s-1) var(--s-3);
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.02em;
   color: var(--text-soft);
   white-space: nowrap;
-}
-
-.ef-build-stamp__sep {
-  opacity: 0.6;
 }
 
 /* ──────────── APP-BAR ICON ACTIONS ──────────────────────────────
@@ -1141,6 +1161,11 @@
    right in a form column and far too wide next to a page count. */
 .pager .size ef-select {
   flex: 0 0 auto;
+}
+
+/* The range stands apart from the lines-per-page control by space alone. */
+.pager .size .range {
+  margin-inline-start: var(--s-1);
 }
 
 .pager .size .es.p-select {
