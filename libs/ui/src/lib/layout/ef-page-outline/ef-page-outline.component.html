@@ -2,9 +2,21 @@
 <ng-template #panel let-sheet="sheet">
   <p class="ef-page-outline__title" aria-hidden="true">{{ titleKey() | translate }}</p>
   @if (progress(); as p) {
+    <!-- The label names the progress bar; the bar carries the count as its value. -->
     <div class="ef-page-outline__progress">
-      <span class="ef-page-outline__progress-text">{{ 'page_outline_progress' | translate: p }}</span>
-      <span class="ef-page-outline__track" aria-hidden="true">
+      <span class="ef-page-outline__progress-head">
+        <span class="ef-page-outline__progress-label" [id]="progressLabelId + (sheet ? '-sheet' : '')">{{ progressLabelKey() | translate }}</span>
+        <span class="ef-page-outline__progress-text" aria-hidden="true">{{ 'page_outline_progress' | translate: p }}</span>
+      </span>
+      <span
+        class="ef-page-outline__track"
+        role="progressbar"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="p.total"
+        [attr.aria-valuenow]="p.done"
+        [attr.aria-valuetext]="'page_outline_progress' | translate: p"
+        [attr.aria-labelledby]="progressLabelId + (sheet ? '-sheet' : '')"
+      >
         <span class="ef-page-outline__track-fill" [style.inline-size.%]="percent()"></span>
       </span>
     </div>

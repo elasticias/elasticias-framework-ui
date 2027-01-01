@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Added
+
+- `ef-page-outline`: `progressLabelKey` (default `page_outline_progress_label`), a visible label at the start of the progress line, before the count ("Votre progression · 3 sur 8"), shown only with `[progress]`. The track is now a `progressbar` named by that label, with the count as its value, in the desktop card and in the phone sheet (the track inside the phone bar button stays decorative). Apps add `page_outline_progress_label` to `fr.json` ("Votre progression") and `ar.json` ("تقدّمك").
+
 ### Fixed
 
 - `ef-page-outline` and `ef-section-nav` on a page with no sticky toolbar: the sticky bar now pins flush at the top of the scroller (`EfScrollSpy.stickyTop` cancels the scroller's padding, as it already did under a toolbar), so scrolled content no longer shows in a band above the phone bar, and a picked section lands just under the bar. With no toolbar, the desktop rail now sticks 12px from the scroller's top edge instead of 12px below its padding. Pages with a `.detail-toolbar` are unchanged.
