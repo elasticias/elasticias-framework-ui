@@ -1,4 +1,22 @@
 <div class="left">
+    <!-- The way back to the list, first on the line. It sits with the
+         identity, not in the actions, so a phone never moves it into the
+         overflow menu: there the breadcrumb is hidden and this is the only
+         way back. -->
+    @if (showBack()) {
+        <ef-button
+            class="detail-back"
+            data-test="detail-back"
+            variant="comptoir"
+            severity="ghost"
+            size="small"
+            icon="pi pi-arrow-left"
+            tooltipPosition="bottom"
+            [ariaLabelKey]="backLabelKey()"
+            [tooltipKey]="backLabelKey()"
+            (clickEvent)="onBack()"
+        />
+    }
     <ng-content></ng-content>
 </div>
 

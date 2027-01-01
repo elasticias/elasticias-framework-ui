@@ -81,6 +81,14 @@ import { EfDetailToolbarAction } from './ef-detail-toolbar.types';
  * `[context]="context"` is all a screen does; it does not pass
  * `[showSaveAction]` for permissions. Without a context, or with one that
  * carries no `canWrite`, Save behaves as `[showSaveAction]` alone says.
+ *
+ * Back to the list: when the context carries `backToList` (set by
+ * `AbstractDetailScreenV2` on a screen whose URL holds `/details`), a quiet
+ * arrow opens the identity, before the projected title, and calls it. A
+ * singleton screen has no list and gets no arrow. It stays in view on a
+ * phone, where the breadcrumb is hidden, and never moves into the overflow
+ * menu. `[backLabelKey]` names the list it returns to
+ * (`common_back_to_list` by default); `[showBackAction]="false"` hides it.
  */
 @Component({
   selector: 'ef-detail-toolbar',
@@ -127,6 +135,14 @@ export class EfDetailToolbarComponent {
    *  overflow. */
   readonly overflowAfter = input(3, { transform: (v: number | string) => Number(v) });
 
+  /** Render the back arrow to the list when the context offers one
+   *  (`context.backToList`). */
+  readonly showBackAction = input(true, { transform: booleanAttribute });
+
+  /** i18n key naming the back arrow (its accessible name and tooltip),
+   *  e.g. `'carriers_back_to_list'` for "Retour aux transporteurs". */
+  readonly backLabelKey = input<string>('common_back_to_list');
+
   private readonly viewport = inject(EfViewportService);
 
   /* ── Outputs ────────────────────────────────────────────────── */
@@ -153,6 +169,11 @@ export class EfDetailToolbarComponent {
       this.isCustomVisible(a, ctx, canWrite),
     );
   });
+
+  /** The back arrow shows: a list to go back to, and not switched off. */
+  readonly showBack = computed(
+    () => this.showBackAction() && !!this.context()?.backToList,
+  );
 
   readonly canPrint = computed(() =>
     this.checkStandard(this.showPrintAction(), Permissions.Print),
@@ -260,6 +281,10 @@ export class EfDetailToolbarComponent {
   }
 
   /* ── Click bridge ───────────────────────────────────────────── */
+
+  onBack(): void {
+    this.context()?.backToList?.();
+  }
 
   onCustomClick(action: EfDetailToolbarAction): void {
     if (action.disabled) return;
