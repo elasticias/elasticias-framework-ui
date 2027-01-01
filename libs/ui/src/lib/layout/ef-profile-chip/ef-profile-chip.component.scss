@@ -22,7 +22,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--tenant-400, #6b7280) 60%, transparent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
   }
 

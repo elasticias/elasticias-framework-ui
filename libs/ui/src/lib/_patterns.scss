@@ -94,6 +94,14 @@
   transform: scale(0.97);
 }
 
+/* `.btn` had no focus style of its own, so a keyboard user saw whatever the
+   browser drew, or nothing on the primary button, whose default ring is the
+   same ink as its fill. One ring, offset so it clears the fill. */
+.btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* Disabled state — the Comptoir `.btn` had none, so a disabled button
    (ef-button comptoir variant or an ef-dialog action with `disabled: true`)
    stayed at full colour with no affordance. Dim it and block the pointer.
@@ -443,7 +451,7 @@
 }
 
 .smart-bar .search:focus-within {
-  outline: 2px solid color-mix(in srgb, var(--ink-active) 35%, transparent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: var(--r-xl);
 }
@@ -832,7 +840,7 @@
 }
 
 .tbl thead th .tbl-sort:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--ink-active) 40%, transparent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: var(--r-sm);
 }
@@ -848,7 +856,7 @@
 /* The row itself is focusable when it opens, so it needs a visible ring.
    Enter activates it; the double-click stays for the mouse. */
 .tbl tbody tr.is-row-clickable:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--ink-active) 40%, transparent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -1036,7 +1044,7 @@
 .ef-theme-toggle:focus-visible,
 .ef-app-top__logout:focus-visible,
 .ef-app-top__action:focus-visible {
-  outline: 2px solid var(--tenant-400);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   color: var(--text);
 }
@@ -3727,7 +3735,7 @@
 }
 
 .ef-input-group .ef-input-action:focus-visible {
-  outline: 2px solid var(--tenant-400);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -4417,7 +4425,7 @@ input.ef-input[type='number'] {
 
 .es-dialog .p-dialog-header-icon:focus-visible,
 .es-dialog .p-dialog-close-button:focus-visible {
-  outline: 2px solid var(--tenant-400);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -4628,7 +4636,7 @@ input.ef-input[type='number'] {
 
 .es-confirm .p-confirmdialog-accept-button:focus-visible,
 .es-confirm .p-confirmdialog-reject-button:focus-visible {
-  outline: 2px solid var(--tenant-400);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -4684,7 +4692,7 @@ input.ef-input[type='number'] {
 }
 
 .es-dialog .es-dialog__close:focus-visible {
-  outline: 2px solid var(--tenant-400);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
