@@ -141,4 +141,46 @@ describe('EfModuleSideComponent keeps the current screen in view', () => {
         expect(scrollTo).toHaveBeenCalledTimes(1);
         expect(scrollTo.mock.calls[0][0].behavior).toBe('smooth');
     });
+
+    it('places the entry once, instantly, when a folded panel is unfolded', async () => {
+        let resize: (() => void) | undefined;
+        const original = globalThis.ResizeObserver;
+        globalThis.ResizeObserver = class {
+            constructor(cb: () => void) { resize = cb; }
+            observe() {}
+            disconnect() {}
+        } as unknown as typeof ResizeObserver;
+        try {
+            TestBed.configureTestingModule({
+                imports: [EfModuleSideComponent, TranslateModule.forRoot()],
+                providers: [
+                    provideRouter([{ path: 'sales/products', component: BlankComponent }]),
+                    { provide: EF_MODULES_TOKEN, useValue: MODULES },
+                ],
+            });
+            TestBed.inject(EfPermissionService).setPermissions([{ module: 'sales', level: 'admin' }]);
+            TestBed.inject(EfActiveModuleService).setActiveModule('sales');
+            await TestBed.inject(Router).navigateByUrl('/sales/products');
+            const fixture = TestBed.createComponent(EfModuleSideComponent);
+            fixture.detectChanges();
+            const scrollTo = layout(fixture);
+            const scroller = fixture.nativeElement.querySelector('.ef-module-side__scroll') as HTMLElement;
+            // Folded: the column is 0 wide.
+            scroller.getBoundingClientRect = () => ({ top: 0, bottom: 400, height: 400, width: 0 }) as DOMRect;
+            await fixture.whenStable();
+            fixture.detectChanges();
+            await tick();
+            expect(scrollTo).not.toHaveBeenCalled();
+
+            scroller.getBoundingClientRect = () => ({ top: 0, bottom: 400, height: 400, width: 240 }) as DOMRect;
+            resize?.();
+            await tick();
+            resize?.();
+            await tick();
+            expect(scrollTo).toHaveBeenCalledTimes(1);
+            expect(scrollTo.mock.calls[0][0].behavior).toBe('auto');
+        } finally {
+            globalThis.ResizeObserver = original;
+        }
+    });
 });

@@ -78,6 +78,16 @@ export class EfModuleSideComponent {
         this.router.events
             .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed())
             .subscribe(() => this.placeActive());
+        // The shell folds the panel to width 0 rather than removing it (tablets
+        // start folded), so nothing above fires on unfold. Watch the size and
+        // place the entry the first time the panel has room for it.
+        if (typeof ResizeObserver === 'function') {
+            const ro = new ResizeObserver(() => {
+                if (!this.placed) this.placeActive();
+            });
+            ro.observe(this.host.nativeElement);
+            this.destroyRef.onDestroy(() => ro.disconnect());
+        }
         this.destroyRef.onDestroy(() => clearTimeout(this.pending));
     }
 

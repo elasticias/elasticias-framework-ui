@@ -9,7 +9,7 @@
  * visible on both sides.
  *
  * Returns false when there is nothing to do yet (no container, no selected
- * entry, or a container that is not laid out, such as a folded panel), so the
+ * entry, or a container with no width or height, such as a folded panel), so the
  * caller can keep treating the next attempt as the first paint.
  */
 export function scrollActiveIntoView(
@@ -22,7 +22,8 @@ export function scrollActiveIntoView(
     if (!item) return false;
 
     const box = container.getBoundingClientRect();
-    if (box.height === 0) return false;
+    // A folded side panel keeps its height but goes to width 0.
+    if (box.height === 0 || box.width === 0) return false;
     const rect = item.getBoundingClientRect();
 
     const margin = 8;
