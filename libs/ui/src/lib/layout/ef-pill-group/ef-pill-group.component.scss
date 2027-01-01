@@ -73,7 +73,7 @@
    its fill, leaving no grey ring. Scrolling filter rows are untouched. */
 .ef-pill-group__track.is-wrap .ef-pill {
   box-sizing: border-box;
-  border: 1px solid var(--rule, var(--rule-soft));
+  border: 1px solid var(--rule-control);
 
   &.is-active {
     border-color: var(--ink-active, #0f1115);

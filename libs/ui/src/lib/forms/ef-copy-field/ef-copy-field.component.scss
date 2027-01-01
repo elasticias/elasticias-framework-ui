@@ -31,7 +31,7 @@
   color: var(--text);
   text-overflow: ellipsis;
   background: var(--paper-alt);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-md);
 }
 
@@ -51,7 +51,7 @@
   color: var(--text);
   cursor: pointer;
   background: var(--paper-alt);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-control);
   border-radius: var(--r-pill);
 }
 
