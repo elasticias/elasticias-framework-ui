@@ -40,15 +40,71 @@ describe('comboFromEvent', () => {
         expect(combo).toBe('d');
     });
 
-    it('reads the physical `/` key by code, independent of the shifted character it prints', () => {
-        const combo = comboFromEvent(event({ code: 'Slash', key: '?', shiftKey: true }), false);
-        expect(combo).toBe('shift+/');
+    /*
+     * A symbol is matched by the character it prints, not by its physical
+     * key: on a French AZERTY keyboard, most staff's, `?` is Shift plus the
+     * key US calls M, and `/` is Shift plus the key US calls Period. Shift is
+     * part of producing the symbol, so it is not part of the combo.
+     */
+    describe('symbols follow the printed character', () => {
+        it('QWERTY Shift+Slash is "?"', () => {
+            expect(comboFromEvent(event({ code: 'Slash', key: '?', shiftKey: true }), false)).toBe('?');
+        });
+
+        it('AZERTY Shift+KeyM (prints "?") is "?", not shift+m', () => {
+            expect(comboFromEvent(event({ code: 'KeyM', key: '?', shiftKey: true }), false)).toBe('?');
+        });
+
+        it('AZERTY Shift+Period (prints "/") is "/", not "?" and not shift+/', () => {
+            expect(comboFromEvent(event({ code: 'Period', key: '/', shiftKey: true }), false)).toBe('/');
+        });
+
+        it('QWERTY Ctrl+Slash is mod+/', () => {
+            expect(comboFromEvent(event({ code: 'Slash', key: '/', ctrlKey: true }), false)).toBe('mod+/');
+        });
+
+        it('AZERTY Ctrl+Shift+Period (prints "/") is mod+/', () => {
+            expect(comboFromEvent(event({ code: 'Period', key: '/', ctrlKey: true, shiftKey: true }), false)).toBe('mod+/');
+        });
+
+        it('macOS AZERTY Cmd+Shift+Period (prints "/") is mod+/', () => {
+            expect(comboFromEvent(event({ code: 'Period', key: '/', metaKey: true, shiftKey: true }), true)).toBe('mod+/');
+        });
+    });
+
+    describe('letters, digits and Alt stay on the physical key', () => {
+        it('an AZERTY letter resolves by code, as before (KeyQ printing "a" is q)', () => {
+            expect(comboFromEvent(event({ code: 'KeyQ', key: 'a' }), false)).toBe('q');
+            expect(comboFromEvent(event({ code: 'KeyD', key: 'D', shiftKey: true }), false)).toBe('shift+d');
+        });
+
+        it('an AZERTY digit key resolves by code whatever it prints (Digit1 printing "&" is 1)', () => {
+            expect(comboFromEvent(event({ code: 'Digit1', key: '&' }), false)).toBe('1');
+            expect(comboFromEvent(event({ code: 'Digit1', key: '1', shiftKey: true }), false)).toBe('shift+1');
+        });
+
+        it('Alt combos are unchanged: the physical key, Shift kept', () => {
+            expect(comboFromEvent(event({ code: 'Slash', key: '÷', altKey: true }), false)).toBe('alt+/');
+            expect(comboFromEvent(event({ code: 'KeyM', key: '¿', altKey: true, shiftKey: true }), false)).toBe('shift+alt+m');
+        });
+
+        it('named keys are unchanged (Space prints a blank)', () => {
+            expect(comboFromEvent(event({ code: 'Space', key: ' ' }), false)).toBe('space');
+            expect(comboFromEvent(event({ code: 'Enter', key: 'Enter', ctrlKey: true }), false)).toBe('mod+enter');
+        });
     });
 });
 
 describe('normaliseKeys', () => {
     it('orders modifiers the same way regardless of input order', () => {
         expect(normaliseKeys('shift+mod+x')).toBe(normaliseKeys('mod+shift+x'));
+    });
+
+    it('reads shift+/ as "?", so registrations written for the US key still match', () => {
+        expect(normaliseKeys('shift+/')).toBe('?');
+        expect(normaliseKeys('mod+shift+/')).toBe('mod+?');
+        expect(normaliseKeys('?')).toBe('?');
+        expect(normaliseKeys('mod+/')).toBe('mod+/');
     });
 });
 

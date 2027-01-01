@@ -6,6 +6,7 @@
 
 ### Fixed
 
+- Keyboard shortcuts with a symbol now work on French AZERTY and every other layout: a symbol is matched by the character it prints, with the Shift that produces it left out of the combo. `?` fires from Shift+Slash on QWERTY and Shift+`,` on AZERTY (it used to read `shift+m`), typing `/` on AZERTY no longer triggers a `shift+/` registration, and `mod+/` is reachable on AZERTY (Ctrl+Shift+`:`). A `shift+/` registration is read as `?` and still displays as "?". Letters, the digit row and Alt combos still follow the physical key, as before.
 - `ef-page-outline` and `ef-section-nav` on a page with no sticky toolbar: the sticky bar now pins flush at the top of the scroller (`EfScrollSpy.stickyTop` cancels the scroller's padding, as it already did under a toolbar), so scrolled content no longer shows in a band above the phone bar, and a picked section lands just under the bar. With no toolbar, the desktop rail now sticks 12px from the scroller's top edge instead of 12px below its padding. Pages with a `.detail-toolbar` are unchanged.
 
 ## 1.0.80 (2027-01-01)

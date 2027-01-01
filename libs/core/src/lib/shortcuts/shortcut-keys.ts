@@ -11,10 +11,9 @@ const MODIFIER_ORDER = ['mod', 'shift', 'alt'] as const;
 
 /**
  * Physical-key `KeyboardEvent.code` values mapped to the token used in a
- * `keys` string. `code` identifies the physical key regardless of what
- * Shift makes it print, which is what lets `'shift+/'` match the key next
- * to Right Shift on a US layout even though pressing it actually produces
- * `'?'`.
+ * `keys` string, for named keys and for Alt combos (where `key` is a
+ * platform-specific character). Symbols otherwise follow the character
+ * printed: see `symbolKey`.
  */
 const CODE_KEYS: Record<string, string> = {
     Enter: 'enter',
@@ -33,8 +32,14 @@ export function normaliseKeys(raw: string): string {
         .split('+')
         .map(token => token.trim())
         .filter(Boolean);
-    const modifierTokens = MODIFIER_ORDER.filter(modifier => tokens.includes(modifier));
-    const rest = tokens.filter(token => !(MODIFIER_ORDER as readonly string[]).includes(token));
+    let modifierTokens: string[] = MODIFIER_ORDER.filter(modifier => tokens.includes(modifier));
+    let rest = tokens.filter(token => !(MODIFIER_ORDER as readonly string[]).includes(token));
+    // `shift+/` is the US way to write `?`; a symbol is matched by what it
+    // prints, so the registration reads as the character the event carries.
+    if (modifierTokens.includes('shift') && !modifierTokens.includes('alt') && rest.length === 1 && rest[0] === '/') {
+        modifierTokens = modifierTokens.filter(modifier => modifier !== 'shift');
+        rest = ['?'];
+    }
     return [...modifierTokens, ...rest].join('+');
 }
 
@@ -47,9 +52,28 @@ interface KeyEventLike {
     altKey: boolean;
 }
 
+/**
+ * The printed symbol when the event types one, else null. A symbol's
+ * physical key differs between layouts (`?` is Shift+Slash on US QWERTY,
+ * Shift plus the US M key on French AZERTY; `/` is Shift plus the US
+ * Period key there), so a symbol is matched by the character itself.
+ * Letters and the digit row stay on the physical key (`code`), so `mod+d`
+ * and `1` are the same key on every layout, as before. Under Alt, `key` is
+ * whatever the platform composes (`÷`, `¿`), so Alt combos stay on `code`.
+ */
+function symbolKey(event: KeyEventLike): string | null {
+    if (event.altKey || event.code?.startsWith('Digit')) return null;
+    const key = event.key ?? '';
+    if ([...key].length !== 1) return null;
+    if (/[\p{L}\p{N}\s]/u.test(key)) return null;
+    return key;
+}
+
 /** The canonical key token for an event, independent of Shift. `KeyD`
- *  is `'d'` whether or not Shift was held. */
+ *  is `'d'` whether or not Shift was held; a symbol is what it prints. */
 function keyToken(event: KeyEventLike): string {
+    const symbol = symbolKey(event);
+    if (symbol) return symbol;
     if (CODE_KEYS[event.code]) return CODE_KEYS[event.code];
     if (event.code?.startsWith('Key')) return event.code.slice(3).toLowerCase();
     if (event.code?.startsWith('Digit')) return event.code.slice(5);
@@ -64,7 +88,8 @@ function keyToken(event: KeyEventLike): string {
 export function comboFromEvent(event: KeyEventLike, isMac: boolean): string {
     const tokens: string[] = [];
     if (isMac ? event.metaKey : event.ctrlKey) tokens.push('mod');
-    if (event.shiftKey) tokens.push('shift');
+    // Shift is part of producing a symbol (`?`, or `/` on AZERTY), not of the combo.
+    if (event.shiftKey && !symbolKey(event)) tokens.push('shift');
     if (event.altKey) tokens.push('alt');
     tokens.push(keyToken(event));
     return normaliseKeys(tokens.join('+'));

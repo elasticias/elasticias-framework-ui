@@ -60,7 +60,7 @@ const SHIFTED_SYMBOL_GLYPHS: Record<string, string> = {
  * - `'mod+d'`   → `⌘D` on macOS, `Ctrl+D` elsewhere
  * - `'enter'`   → `↵`
  * - `'e'`       → `E`
- * - `'shift+/'` → `?`
+ * - `'shift+/'` → `?` (the same registration as `'?'`)
  *
  * `mac` defaults to the platform this code is actually running on. Pass it
  * explicitly only to render for a platform other than the current one.
