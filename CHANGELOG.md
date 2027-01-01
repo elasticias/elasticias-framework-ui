@@ -1,3 +1,9 @@
+## 1.0.83 (2027-01-01)
+
+### Added
+
+- `EfModule.placement?: 'main' | 'footer'`. `ef-module-rail` draws a `'footer'` module at the foot of the rail, above the `[rail-footer]` controls (the side-panel toggle), outside the group order and its dividers. For a module that serves every screen, such as Help. The phone sheet lists it like any other module.
+
 ## 1.0.82 (2027-01-01)
 
 ### Added

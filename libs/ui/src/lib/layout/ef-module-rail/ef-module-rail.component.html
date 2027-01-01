@@ -7,31 +7,38 @@
     @if (row.kind === 'divider') {
       <span class="ef-module-rail__divider" aria-hidden="true"></span>
     } @else {
-      <button
-        type="button"
-        class="ef-module-rail__btn"
-        [class.is-active]="activeId() === row.module.id"
-        [attr.data-module]="row.module.id"
-        [attr.aria-current]="activeId() === row.module.id ? 'page' : null"
-        [style.--m-color]="'var(--' + row.module.accent + ')'"
-        [pTooltip]="row.module.labelKey | translate"
-        tooltipPosition="right"
-        (click)="onSelect(row.module)"
-      >
-        <i class="ef-module-rail__icon" [class]="row.module.icon" aria-hidden="true"></i>
-
-        @if (badgeFor(row.module.id); as badge) {
-          <span class="ef-module-rail__badge">{{ badge }}</span>
-        }
-
-        <span class="ef-module-rail__sr">{{ row.module.labelKey | translate }}</span>
-      </button>
+      <ng-container *ngTemplateOutlet="moduleButton; context: { $implicit: row.module }" />
     }
   }
 
   <!-- Pinned to the foot of the rail: controls that belong to the chrome
        rather than to a module (the side-panel toggle). Collapses when empty. -->
   <div class="ef-module-rail__footer">
+    @for (module of footerModules(); track module.id) {
+      <ng-container *ngTemplateOutlet="moduleButton; context: { $implicit: module }" />
+    }
     <ng-content select="[rail-footer]"></ng-content>
   </div>
 </nav>
+
+<ng-template #moduleButton let-module>
+  <button
+    type="button"
+    class="ef-module-rail__btn"
+    [class.is-active]="activeId() === module.id"
+    [attr.data-module]="module.id"
+    [attr.aria-current]="activeId() === module.id ? 'page' : null"
+    [style.--m-color]="'var(--' + module.accent + ')'"
+    [pTooltip]="module.labelKey | translate"
+    tooltipPosition="right"
+    (click)="onSelect(module)"
+  >
+    <i class="ef-module-rail__icon" [class]="module.icon" aria-hidden="true"></i>
+
+    @if (badgeFor(module.id); as badge) {
+      <span class="ef-module-rail__badge">{{ badge }}</span>
+    }
+
+    <span class="ef-module-rail__sr">{{ module.labelKey | translate }}</span>
+  </button>
+</ng-template>

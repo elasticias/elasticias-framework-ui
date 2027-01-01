@@ -71,6 +71,12 @@ export interface EfModule {
      * conventional set but apps can use anything stable.
      */
     group?: string;
+    /**
+     * Where the rail draws the module. `'footer'` pins it to the foot of the rail, just above the chrome controls
+     * (the side-panel toggle), out of the group order: for a module that serves every screen rather than one line of
+     * business, such as Help. Default `'main'`. The phone sheet lists it like any other module.
+     */
+    placement?: 'main' | 'footer';
 }
 
 /**

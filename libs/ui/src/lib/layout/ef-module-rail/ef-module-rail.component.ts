@@ -62,6 +62,7 @@ export class EfModuleRailComponent {
         const rows: RailRow[] = [];
         let prevGroup: string | undefined;
         for (const module of this.visibleModules()) {
+            if (module.placement === 'footer') continue;
             if (rows.length > 0 && module.group !== prevGroup) {
                 rows.push({ kind: 'divider' });
             }
@@ -70,6 +71,9 @@ export class EfModuleRailComponent {
         }
         return rows;
     });
+
+    /** Visible modules pinned to the foot of the rail, above the chrome controls, in registry order. */
+    readonly footerModules = computed(() => this.visibleModules().filter((m) => m.placement === 'footer'));
 
     readonly hasBadges = computed(() => Object.keys(this.badges).length > 0);
 
