@@ -1,3 +1,10 @@
+## 1.0.84 (2027-01-01)
+
+### Added
+
+- `ScreenContext.backToList`. `AbstractDetailScreenV2` sets it to `navigateBack()` when the URL holds `/details`, through a new protected, overridable `hasList()`. Singleton screens get none.
+- `ef-detail-toolbar` draws a back arrow to the list at the start of the identity whenever the bound context has `backToList`. New inputs `backLabelKey` (default `common_back_to_list`) and `showBackAction` (default true). The arrow stays in view on a phone (never in the overflow menu, not counted by `overflowAfter`), mirrors in RTL, and uses the 48px touch tier on a phone. Apps add the `common_back_to_list` key; a screen that placed its own arrow inside the toolbar removes it or passes `[showBackAction]="false"`.
+
 ## 1.0.83 (2027-01-01)
 
 ### Added
