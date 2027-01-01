@@ -251,6 +251,11 @@
   font-weight: 700;
   letter-spacing: -0.005em;
   white-space: nowrap;
+  /* A 1px edge in the chip's own hue, so a chip keeps its shape where its
+     tint is close to the card (refunded is 1.25:1 on white). Inset, so it
+     adds no size and rows do not move. Tint plus edge, never a full fill:
+     a list carries two chips per row and full fills bury the order number. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 38%, transparent);
 }
 
 .chip-pending {
