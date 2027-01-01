@@ -32,13 +32,13 @@
   },
 
   "status": {
-    "pending":    { "fg": "#b34a00", "bg": "#fff1e0" },
-    "processing": { "fg": "#1356a8", "bg": "#e0ecfc" },
-    "shipped":    { "fg": "#5d3aa3", "bg": "#ece4fa" },
-    "delivered":  { "fg": "#16693a", "bg": "#d9efe1" },
-    "cancelled":  { "fg": "#a01b1b", "bg": "#f9dede" },
-    "refunded":   { "fg": "#826208", "bg": "#fdf1c8" },
-    "onhold":     { "fg": "#4f5560", "bg": "#e7e9ee" }
+    "pending":    { "fg": "#8a3800", "bg": "#ffdcb3" },
+    "processing": { "fg": "#0d4690", "bg": "#cbdffb" },
+    "shipped":    { "fg": "#4a2b8c", "bg": "#dccff6" },
+    "delivered":  { "fg": "#0d5530", "bg": "#bfe5ce" },
+    "cancelled":  { "fg": "#8a1313", "bg": "#f6c6c6" },
+    "refunded":   { "fg": "#654b04", "bg": "#fbe59a" },
+    "onhold":     { "fg": "#33373f", "bg": "#d6dae1" }
   },
 
   "environment": {
@@ -106,22 +106,26 @@
 
   "semantic": {
     "light": {
-      "paper":      { "$ref": "ink.50" },
-      "paper-alt":  { "$ref": "ink.100" },
-      "rule":       { "$ref": "ink.200" },
-      "text":       { "$ref": "ink.900" },
-      "text-mute":  { "$ref": "ink.500" },
-      "text-soft":  { "$ref": "ink.400" },
-      "ink-active": { "$ref": "ink.900" }
+      "paper":        { "$ref": "ink.100" },
+      "paper-alt":    "#ffffff",
+      "rule":         { "$ref": "ink.300" },
+      "rule-control": "#8790a0",
+      "focus-ring":   { "$ref": "ink.900" },
+      "text":         { "$ref": "ink.900" },
+      "text-mute":    { "$ref": "ink.600" },
+      "text-soft":    { "$ref": "ink.500" },
+      "ink-active":   { "$ref": "ink.900" }
     },
     "dark": {
-      "paper":      { "$ref": "ink.900" },
-      "paper-alt":  { "$ref": "ink.800" },
-      "rule":       { "$ref": "ink.700" },
-      "text":       { "$ref": "ink.50" },
-      "text-mute":  { "$ref": "ink.400" },
-      "text-soft":  { "$ref": "ink.500" },
-      "ink-active": { "$ref": "ink.50" }
+      "paper":        { "$ref": "ink.900" },
+      "paper-alt":    { "$ref": "ink.800" },
+      "rule":         "rgba(248, 249, 251, 0.16)",
+      "rule-control": "rgba(248, 249, 251, 0.38)",
+      "focus-ring":   { "$ref": "ink.50" },
+      "text":         { "$ref": "ink.50" },
+      "text-mute":    { "$ref": "ink.300" },
+      "text-soft":    { "$ref": "ink.400" },
+      "ink-active":   { "$ref": "ink.50" }
     }
   }
 }

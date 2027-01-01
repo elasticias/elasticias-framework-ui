@@ -63,14 +63,23 @@
   --cr-critical:       #FF5C35;  /* Coral, critical, system only, on ink   */
   --cr-critical-paper: #C2381A;  /* Coral, critical, system only, on paper */
 
-  /* ── Status pairs (chips only) ───────────────────────────────── */
-  --st-pending-fg:    #b34a00;  --st-pending-bg:    #fff1e0;
-  --st-processing-fg: #1356a8;  --st-processing-bg: #e0ecfc;
-  --st-shipped-fg:    #5d3aa3;  --st-shipped-bg:    #ece4fa;
-  --st-delivered-fg:  #16693a;  --st-delivered-bg:  #d9efe1;
-  --st-cancelled-fg:  #a01b1b;  --st-cancelled-bg:  #f9dede;
-  --st-refunded-fg:   #826208;  --st-refunded-bg:   #fdf1c8;
-  --st-onhold-fg:     #4f5560;  --st-onhold-bg:     #e7e9ee;
+  /* ── Status pairs (chips only) ───────────────────────────────────
+     Firm tints, not pastels and not full fills. The pastel grounds sat at
+     1.11 to 1.27:1 against a white card, so a chip read as coloured text
+     rather than as a shape; full fills put about twenty saturated blocks on
+     every Commandes screen and buried the order number. Each ground was
+     deepened and each text colour darkened with it. Measured fg:bg /
+     bg:white: pending 6.10 / 1.30, processing 6.75 / 1.36, shipped
+     7.09 / 1.47, delivered 6.49 / 1.37, cancelled 6.33 / 1.52, refunded
+     6.55 / 1.25, onhold 8.51 / 1.40. `.chip` adds a 1px edge in its own hue
+     (_patterns.scss), which is what gives the lightest grounds a shape. */
+  --st-pending-fg:    #8a3800;  --st-pending-bg:    #ffdcb3;
+  --st-processing-fg: #0d4690;  --st-processing-bg: #cbdffb;
+  --st-shipped-fg:    #4a2b8c;  --st-shipped-bg:    #dccff6;
+  --st-delivered-fg:  #0d5530;  --st-delivered-bg:  #bfe5ce;
+  --st-cancelled-fg:  #8a1313;  --st-cancelled-bg:  #f6c6c6;
+  --st-refunded-fg:   #654b04;  --st-refunded-bg:   #fbe59a;
+  --st-onhold-fg:     #33373f;  --st-onhold-bg:     #d6dae1;
 
   /* ── Deployment environment (ef-environment-badge) ───────────────
      DEV is tinted blue, STAGING is filled amber: they differ by fill as
@@ -147,19 +156,39 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* ── Semantic aliases (light) ────────────────────────────────── */
-  --paper:      var(--ink-50);
+  /* ── Semantic aliases (light) ──────────────────────────────────────
+     Three ink levels, on purpose: --text 18.9:1, --text-mute 8.21:1,
+     --text-soft 4.82:1, all on --paper-alt. The mute and soft steps used to
+     sit one ramp step lighter (4.82 and 2.49:1), so hints and placeholders
+     failed AA and secondary text next to a 17.9:1 rail looked washed out.
+     The page ground moved from ink-50 to ink-100 so a white card separates
+     from it (1.11:1, was 1.05:1). */
+  --paper:      var(--ink-100);
   --paper-alt:  #fff;
-  --rule:       var(--ink-200);
+  /* Card, row and section borders. Stops at ink-300 (1.50:1): row separators
+     at control strength would turn every table into a grid. */
+  --rule:       var(--ink-300);
   /* The border a bordered control moves to on hover. One token, because the
      two conventions that grew here — near-black on ghost buttons and pills,
      mid-grey on selects, triggers and row actions — meant a button and a
      select sitting in the same row hovered to different colours. */
-  --rule-hover: var(--ink-400);
-  --rule-soft:  rgba(15, 17, 21, 0.05);
+  --rule-hover: var(--ink-500);
+  --rule-soft:  rgba(15, 17, 21, 0.09);
+  /* The edge of anything you click or type in: inputs, selects, date
+     triggers, checkboxes, ghost buttons, the pill-group track. WCAG 1.4.11
+     asks 3:1 for a control boundary; --rule gave 1.23:1, so a ghost button
+     read as a floating label. #8790a0 sits between ink-400 and ink-500 and
+     measures 3.22:1 on --paper-alt. Containers (cards, menus, dialogs,
+     tables) stay on --rule. */
+  --rule-control: #8790a0;
+  /* One focus ring for the whole lib, 2px with a 2px offset. It was a mix of
+     --tenant-400 (2.81:1 in dark, under 3:1) and 35 to 40% ink (2.27:1). Full
+     ink clears 18.9:1 light and 15.7:1 dark and cannot clash with a tenant
+     accent. */
+  --focus-ring: var(--ink-900);
   --text:       var(--ink-900);
-  --text-mute:  var(--ink-500);
-  --text-soft:  var(--ink-400);
+  --text-mute:  var(--ink-600);
+  --text-soft:  var(--ink-500);
   --ink-active: var(--ink-900);
 
   /* The module rail is the shell's deepest chrome, and it is dark in BOTH
@@ -185,7 +214,7 @@
      on `--paper-alt` in dark. Two of those call sites sit in a `.ts` and in
      another component sheet, so one definition here is the only fix that
      reaches them all; it also makes the hardcoded fallback dead.
-     Resolves to 4.82:1 (light) / 6.63:1 (dark) on `--paper-alt`. */
+     Resolves to 8.21:1 (light) / 10.96:1 (dark) on `--paper-alt`. */
   --ink-soft:   var(--text-mute);
 
   /* Foreground for anything painted on the tenant accent.
@@ -244,12 +273,16 @@
 .p-dark {
   --paper:      var(--ink-900);
   --paper-alt:  var(--ink-800);
-  --rule:       rgba(248, 249, 251, 0.08);
-  --rule-hover: rgba(248, 249, 251, 0.28);
-  --rule-soft:  rgba(248, 249, 251, 0.04);
+  /* Same three levels as light: --text-mute 10.96:1, --text-soft 6.63:1 on
+     --paper-alt. Rules roughly double so cards and rows still separate. */
+  --rule:       rgba(248, 249, 251, 0.16);
+  --rule-hover: rgba(248, 249, 251, 0.45);
+  --rule-soft:  rgba(248, 249, 251, 0.08);
+  --rule-control: rgba(248, 249, 251, 0.38);  /* 3.42:1 on --paper-alt */
+  --focus-ring: var(--ink-50);                /* 15.7:1 on --paper-alt */
   --text:       var(--ink-50);
-  --text-mute:  var(--ink-400);
-  --text-soft:  var(--ink-500);
+  --text-mute:  var(--ink-300);
+  --text-soft:  var(--ink-400);
   --ink-active: var(--ink-50);
 
   /* The page is already `--ink-900` here, so the rail goes one step deeper to
@@ -266,16 +299,17 @@
      Each ground holds the status hue at low lightness, and each foreground was
      lifted until it cleared 4.5:1 against that ground rather than picked by
      eye. `onhold` keeps the neutral character of its light counterpart instead
-     of being pushed toward blue. Measured fg:bg — pending 5.82, processing
-     4.68, shipped 4.53, delivered 7.20, cancelled 4.56, refunded 7.49,
-     onhold 4.96. */
-  --st-pending-fg:    #fa8838;  --st-pending-bg:    #3f2512;
-  --st-processing-fg: #4c91e6;  --st-processing-bg: #17273b;
-  --st-shipped-fg:    #957acd;  --st-shipped-bg:    #251e33;
-  --st-delivered-fg:  #5ad891;  --st-delivered-bg:  #1a3727;
-  --st-cancelled-fg:  #e06161;  --st-cancelled-bg:  #391919;
-  --st-refunded-fg:   #efc243;  --st-refunded-bg:   #3d3215;
-  --st-onhold-fg:     #9096a2;  --st-onhold-bg:     #27282b;
+     of being pushed toward blue. The grounds carry a little more of the hue
+     than they did, to match the firmer light tints. Measured fg:bg: pending
+     6.40, processing 5.88, shipped 6.19, delivered 6.98, cancelled 5.99,
+     refunded 7.23, onhold 6.87. */
+  --st-pending-fg:    #ffa05c;  --st-pending-bg:    #4a2a12;
+  --st-processing-fg: #74aaf0;  --st-processing-bg: #172c47;
+  --st-shipped-fg:    #b19be0;  --st-shipped-bg:    #2b2140;
+  --st-delivered-fg:  #5ad891;  --st-delivered-bg:  #173a27;
+  --st-cancelled-fg:  #f08585;  --st-cancelled-bg:  #431a1a;
+  --st-refunded-fg:   #efc243;  --st-refunded-bg:   #413413;
+  --st-onhold-fg:     #b4bac5;  --st-onhold-bg:     #2d2f34;
 
   /* Environment badge, dark. Measured fg:bg: dev 7.34, staging 7.78. */
   --env-dev-fg:       #8ab8f0;  --env-dev-bg:       #17273b;
