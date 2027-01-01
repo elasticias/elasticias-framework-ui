@@ -32,6 +32,18 @@ export class ScreenContext extends AbstractEntity {
    */
   canWrite?: Signal<boolean>;
 
+  /**
+   * Takes the user from a detail screen back to its list. Set by
+   * `AbstractDetailScreenV2` to its `navigateBack()` when the screen has a
+   * list (its URL holds `/details`), so ef-detail-toolbar draws the back
+   * arrow on every detail screen bound to `[context]` without each screen
+   * placing one. It goes through the router, so a `canDeactivate` guard
+   * (unsaved changes) still asks before leaving. Undefined on screens
+   * without a list (singletons such as a tenant profile, search, report),
+   * where the toolbar draws no arrow.
+   */
+  backToList?: () => void;
+
   constructor(
     state: string,
     group?: unknown,
