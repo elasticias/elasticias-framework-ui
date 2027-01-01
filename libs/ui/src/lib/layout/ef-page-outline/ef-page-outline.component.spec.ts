@@ -79,6 +79,19 @@ class ItemsHost {
   ];
 }
 
+@Component({
+  standalone: true,
+  imports: [EfPageOutlineComponent, EfOutlineSectionDirective],
+  template: `
+    <div class="ef-app-main__content">
+      <ef-page-outline [progress]="{ done: 2, total: 5 }" progressLabelKey="guide_progress_label">
+        <section efOutlineSection="summary" outlineLabel="Résumé"></section>
+      </ef-page-outline>
+    </div>
+  `,
+})
+class LabelHost {}
+
 function setViewport(width: 'phone' | 'tablet' | 'desktop') {
   const matches = (q: string) =>
     (width === 'phone' && q === '(max-width: 767px)') ||
@@ -101,6 +114,8 @@ function setup<T>(host: new () => T, viewport: 'phone' | 'tablet' | 'desktop' = 
     page_outline_progress: '{{done}} sur {{total}}',
     page_outline_done: 'terminé',
     page_outline_open: 'Ouvrir le sommaire',
+    page_outline_progress_label: 'Votre progression',
+    guide_progress_label: 'Progression du guide',
     step_summary: 'Résumé',
     step_before: 'Avant de commencer',
   });
@@ -215,6 +230,38 @@ describe('ef-page-outline', () => {
     expect(fill.style.inlineSize).toBe('37.5%');
   });
 
+  it('progress has a visible label that names the progress bar', () => {
+    const { fixture, el } = setup(Host);
+    expect(el.querySelector('.ef-page-outline__progress-label')).toBeNull();
+    fixture.componentInstance.progress.set({ done: 3, total: 8 });
+    fixture.detectChanges();
+    const label = el.querySelector('.ef-page-outline__progress-label') as HTMLElement;
+    expect(label?.textContent?.trim()).toBe('Votre progression');
+    // Above the count, in reading order.
+    const count = el.querySelector('.ef-page-outline__progress-text') as HTMLElement;
+    expect(label.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const bar = el.querySelector('.ef-page-outline__progress [role="progressbar"]') as HTMLElement;
+    expect(bar).not.toBeNull();
+    expect(label.id).toBeTruthy();
+    expect(bar.getAttribute('aria-labelledby')).toBe(label.id);
+    expect(bar.getAttribute('aria-valuemin')).toBe('0');
+    expect(bar.getAttribute('aria-valuemax')).toBe('8');
+    expect(bar.getAttribute('aria-valuenow')).toBe('3');
+    expect(bar.getAttribute('aria-valuetext')).toBe('3 sur 8');
+    expect(bar.hasAttribute('aria-hidden')).toBe(false);
+  });
+
+  it('progressLabelKey replaces the label; each outline gets its own label id', () => {
+    const a = setup(LabelHost);
+    const label = a.el.querySelector('.ef-page-outline__progress-label') as HTMLElement;
+    expect(label.textContent?.trim()).toBe('Progression du guide');
+    const second = TestBed.createComponent(LabelHost);
+    second.detectChanges();
+    const other = (second.nativeElement as HTMLElement).querySelector('.ef-page-outline__progress-label') as HTMLElement;
+    expect(other.id).toBeTruthy();
+    expect(other.id).not.toBe(label.id);
+  });
+
   it('below 1280px renders the sticky bar and opens ef-bottom-sheet with 48px rows', () => {
     const { fixture, el } = setup(Host, 'tablet');
     fixture.componentInstance.progress.set({ done: 3, total: 8 });
@@ -233,6 +280,11 @@ describe('ef-page-outline', () => {
     expect(sheet.classList).toContain('is-open');
     expect(bar.getAttribute('aria-expanded')).toBe('true');
     expect(sheet.querySelectorAll('a.ef-page-outline__item').length).toBe(8);
+    // The sheet labels its own progress bar; the one inside the bar button stays decorative.
+    const sheetLabel = sheet.querySelector('.ef-page-outline__progress-label') as HTMLElement;
+    expect(sheetLabel?.textContent?.trim()).toBe('Votre progression');
+    expect(sheet.querySelector('[role="progressbar"]')?.getAttribute('aria-labelledby')).toBe(sheetLabel.id);
+    expect(bar.querySelector('[role="progressbar"]')).toBeNull();
     expect(decl('.ef-page-outline__panel--sheet .ef-page-outline__item', 'min-height')).toBe('var(--hit-touch, 48px)');
   });
 

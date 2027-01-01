@@ -24,6 +24,13 @@ describe('formatShortcut', () => {
         expect(formatShortcut('shift+/', false)).toBe('?');
     });
 
+    it('formats "?" and mod+/ as written', () => {
+        expect(formatShortcut('?', true)).toBe('?');
+        expect(formatShortcut('?', false)).toBe('?');
+        expect(formatShortcut('mod+/', false)).toBe('Ctrl+/');
+        expect(formatShortcut('mod+/', true)).toBe('⌘/');
+    });
+
     it('is order-independent for modifier tokens', () => {
         expect(formatShortcut('shift+mod+x', false)).toBe(formatShortcut('mod+shift+x', false));
     });

@@ -209,6 +209,7 @@ export class EfDetailToolbarComponent {
       disabled: !!a.disabled,
       reasonKey: a.disabled ? (a.disabledReasonKey ?? a.tooltipKey) : undefined,
       severity: a.severity === 'danger' ? 'danger' : 'default',
+      kb: a.kb,
       command: () => this.onCustomClick(a),
     }));
     const standard: EfRowAction[] = [];

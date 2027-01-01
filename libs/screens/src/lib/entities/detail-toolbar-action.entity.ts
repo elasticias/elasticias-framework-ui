@@ -86,6 +86,14 @@ export interface EfDetailToolbarAction {
      */
     keepInView?: boolean;
 
+    /**
+     * Knowledge-base anchor for staff guides: rendered as `data-kb` on the
+     * element the user clicks (the visible button, or the phone overflow
+     * menu item when the action moves there), so a guide screenshot can
+     * point at it. No visual effect; absent, no attribute.
+     */
+    kb?: string;
+
     /** Click handler. */
     command?: () => void;
 }

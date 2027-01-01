@@ -1,3 +1,15 @@
+## Unreleased
+
+### Added
+
+- Knowledge-base anchors: optional `kb?: string` on `EfDetailToolbarAction` (so also `EfSearchToolbarAction`, its alias) and on `EfRowAction`, and a `kb` input on `ef-button`. It renders as `data-kb` on the element the user clicks: the action's `<button>` in `ef-detail-toolbar` and `ef-search-toolbar` (including a phone `keepInView` action), the menu item when a phone moves the action into the overflow menu, and the `<button>` inside `ef-button` in both variants (the PrimeNG variant through p-button's `pt.root`). No visual change; without `kb`, no attribute. The toolbars' standard Save, Print, Duplicate and Delete buttons take no `kb` yet: out of scope for this change.
+- `ef-page-outline`: `progressLabelKey` (default `page_outline_progress_label`), a visible label at the start of the progress line, before the count ("Votre progression · 3 sur 8"), shown only with `[progress]`. The track is now a `progressbar` named by that label, with the count as its value, in the desktop card and in the phone sheet (the track inside the phone bar button stays decorative). Apps add `page_outline_progress_label` to `fr.json` ("Votre progression") and `ar.json` ("تقدّمك").
+
+### Fixed
+
+- Keyboard shortcuts with a symbol now work on French AZERTY and every other layout: a symbol is matched by the character it prints, with the Shift that produces it left out of the combo. `?` fires from Shift+Slash on QWERTY, Shift+`,` on AZERTY (it used to read `shift+m`) and Shift+6 on Canadian CSA; typing `/` on AZERTY no longer triggers a `shift+/` registration; `mod+/` is reachable on AZERTY (Ctrl+Shift+`:`) and German QWERTZ (Ctrl+Shift+7). A `shift+/` registration is read as `?` and still displays as "?". Letter and digit-row keys stay on the physical key when Shift is not held (AZERTY `mod+m`, `1` from the `&` key), and with Shift when they print a letter or digit; Alt combos and letters typed with a combining mark (Arabic harakat) are unchanged. On a US keyboard, Shift+1 now reads as `!` rather than `shift+1`. In dev mode, registering Shift with a single symbol (`shift+=`), which no keystroke produces, logs a warning to write the printed character instead.
+- `ef-page-outline` and `ef-section-nav` on a page with no sticky toolbar: the sticky bar now pins flush at the top of the scroller (`EfScrollSpy.stickyTop` cancels the scroller's padding, as it already did under a toolbar), so scrolled content no longer shows in a band above the phone bar, and a picked section lands just under the bar. With no toolbar, the desktop rail now sticks 12px from the scroller's top edge instead of 12px below its padding. Pages with a `.detail-toolbar` are unchanged.
+
 ## 1.0.80 (2027-01-01)
 
 ### Added

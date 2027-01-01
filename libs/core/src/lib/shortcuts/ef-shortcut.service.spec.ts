@@ -41,6 +41,32 @@ describe('EfShortcutService', () => {
         host.remove();
     });
 
+    it('warns in dev mode about shift with a symbol, and keeps the registration', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        service.register({ id: 'test.shift-symbol', keys: 'shift+=', labelKey: 'x', group: 'g', handler: vi.fn() });
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(String(warn.mock.calls[0][0])).toContain('write the printed character instead');
+        expect(String(warn.mock.calls[0][0])).toContain('shift+=');
+        expect(service.list().flatMap(g => g.shortcuts).map(s => s.id)).toContain('test.shift-symbol');
+
+        warn.mockClear();
+        service.register({ id: 'test.help', keys: 'shift+/', labelKey: 'x', group: 'g', handler: vi.fn() });
+        service.register({ id: 'test.letter', keys: 'shift+d', labelKey: 'x', group: 'g', handler: vi.fn() });
+        expect(warn).not.toHaveBeenCalled();
+        warn.mockRestore();
+    });
+
+    it('a shift+/ registration fires from "?" on QWERTY and AZERTY', () => {
+        const handler = vi.fn();
+        service.register({ id: 'test.help-fire', keys: 'shift+/', labelKey: 'x', group: 'g', handler });
+        fireKeydown(host, { code: 'Slash', key: '?', shiftKey: true });
+        fireKeydown(host, { code: 'KeyM', key: '?', shiftKey: true });
+        expect(handler).toHaveBeenCalledTimes(2);
+        // AZERTY "/" (Shift+Period) is not "?".
+        fireKeydown(host, { code: 'Period', key: '/', shiftKey: true });
+        expect(handler).toHaveBeenCalledTimes(2);
+    });
+
     it('resolves mod to Command on macOS and Control everywhere else', () => {
         const handler = vi.fn();
         service.register({ id: 'test.mod', keys: 'mod+d', labelKey: 'x', group: 'g', handler });

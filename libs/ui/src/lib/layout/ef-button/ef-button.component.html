@@ -10,6 +10,7 @@
         [disabled]="disabled || loading"
         [style.color]="comptoirInlineColor"
         [attr.aria-label]="ariaLabelKey ? (ariaLabelKey | translate) : null"
+        [attr.data-kb]="kb || null"
         [pTooltip]="effectiveTooltipKey ? (effectiveTooltipKey | translate) : effectiveTooltip"
         [tooltipPosition]="tooltipPosition"
         (click)="handleClick($event)"
@@ -28,6 +29,7 @@
     <p-button
       [autofocus]="autofocus"
       [buttonProps]="pnButtonProps"
+        [pt]="pnPassThrough"
         [ariaLabel]="ariaLabelKey ? (ariaLabelKey | translate) : undefined"
         [label]="labelKey ? (labelKey | translate) : label"
         [icon]="icon"

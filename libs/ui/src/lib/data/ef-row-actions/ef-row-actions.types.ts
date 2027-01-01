@@ -52,6 +52,10 @@ export interface EfRowAction {
      */
     permission?: Permissions | ReadonlyArray<Permissions>;
 
+    /** Knowledge-base anchor, written as `data-kb` on the menu item the user
+     *  clicks, so a staff guide can point a screenshot at it. No visual effect. */
+    kb?: string;
+
     /** Click handler. The container handles closing the popup. */
     command?: () => void;
 }
