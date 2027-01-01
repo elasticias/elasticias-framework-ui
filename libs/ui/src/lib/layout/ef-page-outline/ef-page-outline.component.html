@@ -1,0 +1,88 @@
+<!-- The outline card: the same list on the desktop column and in the phone sheet. -->
+<ng-template #panel let-sheet="sheet">
+  <p class="ef-page-outline__title" aria-hidden="true">{{ titleKey() | translate }}</p>
+  @if (progress(); as p) {
+    <div class="ef-page-outline__progress">
+      <span class="ef-page-outline__progress-text">{{ 'page_outline_progress' | translate: p }}</span>
+      <span class="ef-page-outline__track" aria-hidden="true">
+        <span class="ef-page-outline__track-fill" [style.inline-size.%]="percent()"></span>
+      </span>
+    </div>
+  }
+  <ul class="ef-page-outline__list">
+    @for (e of entries(); track e.id) {
+      <li class="ef-page-outline__entry">
+        <a
+          class="ef-page-outline__item"
+          [class.is-active]="isActive(e.id)"
+          [class.is-sub]="e.level === 2"
+          [class.is-done]="isDone(e.id)"
+          [attr.href]="'#' + e.id"
+          [attr.aria-current]="isActive(e.id) ? 'location' : null"
+          [attr.aria-controls]="e.domId"
+          [attr.data-outline]="e.id"
+          (click)="pick($event, e.id)"
+        >
+          <span class="ef-page-outline__label">{{ e.label ?? (e.labelKey | translate) }}</span>
+          @if (isDone(e.id)) {
+            <!-- The tick says "done"; the bar says "being read". Its text is part of the link's name. -->
+            <span class="ef-page-outline__tick">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <span class="ef-page-outline__sr"> {{ 'page_outline_done' | translate }}</span>
+            </span>
+          }
+        </a>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+@if (mode() === 'rail') {
+  <!-- In the DOM before the content, so the list is reached first by keyboard
+       and screen reader; the grid places it in the inline-end column. -->
+  <nav class="ef-page-outline__rail" [attr.aria-label]="titleKey() | translate">
+    <div class="ef-page-outline__panel">
+      <ng-container *ngTemplateOutlet="panel; context: { sheet: false }" />
+    </div>
+  </nav>
+} @else {
+  <button
+    #bar
+    type="button"
+    class="ef-page-outline__bar"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="sheetOpen()"
+    (click)="openSheet()"
+  >
+    <span class="ef-page-outline__bar-row">
+      <span class="ef-page-outline__bar-text">
+        <span class="ef-page-outline__kicker">{{ titleKey() | translate }}@if (progress(); as p) { · {{ 'page_outline_progress' | translate: p }}}</span>
+        @if (current(); as c) {
+          <span class="ef-page-outline__current">{{ c.label ?? (c.labelKey | translate) }}</span>
+        }
+      </span>
+      <span class="ef-page-outline__sr">{{ 'page_outline_open' | translate }}</span>
+      <svg class="ef-page-outline__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </span>
+    @if (progress()) {
+      <span class="ef-page-outline__track" aria-hidden="true">
+        <span class="ef-page-outline__track-fill" [style.inline-size.%]="percent()"></span>
+      </span>
+    }
+  </button>
+  <ef-bottom-sheet [open]="sheetOpen()" (openChange)="onSheetChange($event)">
+    <nav #sheetPanel class="ef-page-outline__panel ef-page-outline__panel--sheet" [attr.aria-label]="titleKey() | translate">
+      <ng-container *ngTemplateOutlet="panel; context: { sheet: true }" />
+    </nav>
+  </ef-bottom-sheet>
+}
+
+<div class="ef-page-outline__content">
+  <ng-content></ng-content>
+  <!-- Reaching it means the bottom is reached: the last section is the one read. -->
+  <div #end class="ef-page-outline__end" aria-hidden="true"></div>
+</div>

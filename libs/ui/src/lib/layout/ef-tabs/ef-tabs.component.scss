@@ -153,7 +153,7 @@
 }
 
 :host(.ef-tabs--pill) .ef-tabs__tab.is-active .ef-tabs__count {
-  background: rgba(255, 255, 255, 0.18);
+  background: color-mix(in srgb, var(--paper) 18%, transparent);
   border-color: transparent;
   color: var(--paper);
 }

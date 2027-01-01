@@ -84,6 +84,11 @@ export { EfTabPanelDirective } from './lib/layout/ef-tabs/ef-tab-panel.directive
 export { EfSectionNavComponent } from './lib/layout/ef-section-nav/ef-section-nav.component';
 export type { EfSectionNavItem, EfSectionNavMode, EfSectionNavStatus } from './lib/layout/ef-section-nav/ef-section-nav.component';
 export { EfSectionDirective } from './lib/layout/ef-section-nav/ef-section.directive';
+export { EfScrollSpy } from './lib/layout/ef-scroll-spy/ef-scroll-spy';
+export type { EfScrollSpyOptions, EfScrollSpyTarget } from './lib/layout/ef-scroll-spy/ef-scroll-spy';
+export { EfPageOutlineComponent } from './lib/layout/ef-page-outline/ef-page-outline.component';
+export type { EfOutlineItem, EfPageOutlineMode } from './lib/layout/ef-page-outline/ef-page-outline.component';
+export { EfOutlineSectionDirective } from './lib/layout/ef-page-outline/ef-outline-section.directive';
 export { EfProfileChipComponent } from './lib/layout/ef-profile-chip/ef-profile-chip.component';
 export { EfProfileMenuComponent } from './lib/layout/ef-profile-menu/ef-profile-menu.component';
 export type { EfProfileMenuItem } from './lib/layout/ef-profile-menu/ef-profile-menu.types';

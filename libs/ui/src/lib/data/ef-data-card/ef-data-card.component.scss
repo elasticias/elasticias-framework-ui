@@ -301,7 +301,7 @@
 }
 
 .mrow__head.is-tappable:focus-visible {
-  outline: 2px solid var(--tenant-400);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -517,7 +517,7 @@
     }
 
     &:focus-visible {
-        outline: 2px solid color-mix(in srgb, var(--ink-active) 40%, transparent);
+        outline: 2px solid var(--focus-ring);
         outline-offset: 2px;
         border-radius: var(--r-pill);
     }

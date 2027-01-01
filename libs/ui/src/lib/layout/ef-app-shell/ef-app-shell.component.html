@@ -115,6 +115,7 @@
               class="ef-app-shell__sheet-item"
               [routerLink]="item.route"
               routerLinkActive="is-active"
+              ariaCurrentWhenActive="page"
               (click)="onNavigate(item)"
             >
               @if (item.icon) {

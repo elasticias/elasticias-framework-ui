@@ -206,16 +206,16 @@
   cursor: pointer;
   font-family: var(--font-ui);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   text-align: left;
+  /* The tiles sat white on a white sheet with no edge, so they read as a
+     list of labels rather than as buttons. Inset, so the 48px box holds. */
+  box-shadow: inset 0 0 0 1px var(--rule);
   transition: background-color var(--t-fast) var(--ease-out);
 
-  &:hover { background: var(--rule); }
-
-  &.is-active {
-    border-left: 3px solid var(--module);
-    padding-left: 13px;
-  }
+  /* A wash rather than --rule: --rule is now ink-300, heavy for a state
+     that sticks after a tap on touch. */
+  &:hover { background: color-mix(in srgb, var(--text) 7%, var(--paper-alt)); }
 }
 
 
@@ -234,10 +234,19 @@
   color: var(--text-mute);
 }
 
+/* The same selected state as the desktop side panel: an ink tile. It used to
+   be --paper with a 3px module edge on a --paper-alt sheet, 1.11:1, and for
+   Paramètres the edge was the same ink as the text, so the current screen
+   did not stand out. Last of the sheet-item rules, so hover does not win. */
 .ef-app-shell__sheet-item.is-active {
-  background: var(--paper);
-  color: var(--text);
+  background: var(--ink-active);
+  color: var(--paper);
+  box-shadow: none;
   font-weight: 700;
+}
+
+.ef-app-shell__sheet-item.is-active .ef-app-shell__sheet-badge {
+  color: inherit;
 }
 
 /* App-level entries under the modules. Collapses whole when the app projects
