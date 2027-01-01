@@ -1,9 +1,12 @@
 import { InjectionToken } from '@angular/core';
 
 /**
- * The eight ERP modules surfaced by Comptoir. New modules require
- * a matching `--m-{id}` token in the SCSS layer (libs/ui/src/lib/_comptoir.scss)
- * and a labelKey in the consuming app's i18n bundles.
+ * The ERP modules surfaced by Comptoir: the eight business modules, plus
+ * `help` for the staff knowledge base (the "?" panel and the Aide page), which
+ * is not part of the default {@link EF_MODULES} skeleton because an app adds it
+ * only when it ships guides. New modules require a matching `--m-{id}` token
+ * in the SCSS layer (libs/ui/src/lib/_comptoir.scss) and a labelKey in the
+ * consuming app's i18n bundles.
  */
 export type EfModuleId =
     | 'sales'
@@ -13,7 +16,8 @@ export type EfModuleId =
     | 'marketing'
     | 'store'
     | 'finance'
-    | 'admin';
+    | 'admin'
+    | 'help';
 
 export type EfNavAction = 'read' | 'write' | 'admin';
 

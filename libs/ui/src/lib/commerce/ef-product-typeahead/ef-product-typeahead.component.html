@@ -31,7 +31,7 @@
 
   @if (open() && rows().length > 0) {
     <div id="qa-listbox" class="qa-menu" role="listbox">
-      <div class="grp">{{ rows().length }} · « {{ query() }} »</div>
+      <div class="grp">« {{ query() }} » ({{ rows().length }})</div>
       @for (row of rows(); track row.key; let i = $index) {
         <div
           class="qa-opt"
@@ -69,9 +69,8 @@
       }
       <div class="qa-foot">
         <span class="qa-hint">
-          <span class="kbd">↑</span><span class="kbd">↓</span>
-          {{ 'order_builder.qa_navigate' | translate }} ·
-          <span class="kbd">↵</span> {{ 'order_builder.qa_add' | translate }}
+          <span class="qa-hint__item"><span class="kbd">↑</span><span class="kbd">↓</span> {{ 'order_builder.qa_navigate' | translate }}</span>
+          <span class="qa-hint__item"><span class="kbd">↵</span> {{ 'order_builder.qa_add' | translate }}</span>
         </span>
       </div>
     </div>

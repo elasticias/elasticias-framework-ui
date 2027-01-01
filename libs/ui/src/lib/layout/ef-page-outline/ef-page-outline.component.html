@@ -70,7 +70,7 @@
   >
     <span class="ef-page-outline__bar-row">
       <span class="ef-page-outline__bar-text">
-        <span class="ef-page-outline__kicker">{{ titleKey() | translate }}@if (progress(); as p) { · {{ 'page_outline_progress' | translate: p }}}</span>
+        <span class="ef-page-outline__kicker"><span class="ef-page-outline__kicker-title">{{ titleKey() | translate }}</span>@if (progress(); as p) {&ngsp;<span class="ef-page-outline__kicker-progress">{{ 'page_outline_progress' | translate: p }}</span>}</span>
         @if (current(); as c) {
           <span class="ef-page-outline__current">{{ c.label ?? (c.labelKey | translate) }}</span>
         }

@@ -23,7 +23,6 @@ import { EfTooltipDirective } from '../../overlays/ef-tooltip.directive';
             <span class="ef-build-stamp" [efTooltip]="detail()" efTooltipPosition="bottom">
                 @if (owner()) {
                     <span class="ef-build-stamp__owner">© {{ year }} {{ owner() }}</span>
-                    <span class="ef-build-stamp__sep" aria-hidden="true">·</span>
                 }
                 <span class="ef-build-stamp__build">{{ label() }}</span>
             </span>
@@ -52,7 +51,7 @@ export class EfBuildStampComponent {
         if (this.info.version) return `v${this.info.version}`;
         return [this.info.environment, this.info.commit, this.info.date]
             .filter(Boolean)
-            .join(' · ');
+            .join(', ');
     });
 
     /** The rest of the identity, for when the label is only a version. */
@@ -60,6 +59,6 @@ export class EfBuildStampComponent {
         if (!this.info) return '';
         return [this.info.commit, this.info.environment, this.info.date]
             .filter(Boolean)
-            .join(' · ');
+            .join(', ');
     });
 }

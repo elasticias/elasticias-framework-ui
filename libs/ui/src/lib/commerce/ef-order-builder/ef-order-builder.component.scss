@@ -475,8 +475,8 @@
     .ob-lines-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
-      gap: 6px;
+      align-items: center;
+      gap: var(--s-2);
       min-width: 0;
 
       .locked {
@@ -491,9 +491,6 @@
         color: var(--text);
       }
 
-      .meta {
-        color: var(--text-soft);
-      }
     }
 
     .ob-del {

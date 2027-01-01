@@ -335,7 +335,7 @@ export class EfRecipientDialogComponent {
             description: [client || !a.label ? null : a.recipientName, a.street, a.cityName]
                 .filter(Boolean)
                 .map(part => `\u2068${part}\u2069`)
-                .join(' · '),
+                .join(', '),
         }));
         return [
             ...saved,

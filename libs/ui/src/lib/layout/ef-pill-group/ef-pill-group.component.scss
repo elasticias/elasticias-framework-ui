@@ -160,9 +160,11 @@
     background: var(--ink-active, #0f1115);
     color: var(--paper);
 
-    .ef-pill__sep,
+    /* The count badge rides the inverted ground, as the ef-tabs pill does. */
     .ef-pill__count {
-      color: color-mix(in srgb, var(--paper) 70%, transparent);
+      background: color-mix(in srgb, var(--paper) 18%, transparent);
+      border-color: transparent;
+      color: var(--paper);
     }
   }
 }
@@ -180,13 +182,10 @@
   color: var(--ef-pill-icon-color, inherit);
 }
 
-.ef-pill__sep {
-  color: var(--text-soft);
-}
-
 .ef-pill__count {
-  font-variant-numeric: tabular-nums;
-  color: var(--text-mute);
+  /* The shared .count-badge (_patterns.scss) draws it; the pill's own gap
+     spaces it from the label, and logical flow flips it in RTL. */
+  line-height: 1.4;
 }
 
 /* Touch gets the touch tier, not the desktop one. Applied by pointer

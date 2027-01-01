@@ -270,7 +270,12 @@ describe('ef-page-outline', () => {
     expect(host.classList).toContain('ef-page-outline--bar');
     expect(el.querySelector('.ef-page-outline__rail')).toBeNull();
     const bar = el.querySelector('button.ef-page-outline__bar') as HTMLButtonElement;
-    expect(bar.textContent).toContain('Dans cette page · 3 sur 8');
+    // Title and progress are two items apart by space, never a typed dot; a
+    // real space between them keeps the button's accessible name readable.
+    expect(bar.querySelector('.ef-page-outline__kicker-title')?.textContent).toBe('Dans cette page');
+    expect(bar.querySelector('.ef-page-outline__kicker-progress')?.textContent).toBe('3 sur 8');
+    expect(bar.textContent).toContain('Dans cette page 3 sur 8');
+    expect(bar.textContent).not.toContain('·');
     expect(bar.getAttribute('aria-expanded')).toBe('false');
     const sheet = el.querySelector('ef-bottom-sheet') as HTMLElement;
     expect(sheet.classList).not.toContain('is-open');

@@ -180,6 +180,15 @@
 .qa-hint {
   font-size: 11px;
   color: var(--text-mute);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* The two hints sit apart by space, not a typed dot. */
+  gap: var(--s-1) var(--s-3);
+  min-width: 0;
+}
+
+.qa-hint__item {
   display: inline-flex;
   align-items: center;
   gap: 6px;

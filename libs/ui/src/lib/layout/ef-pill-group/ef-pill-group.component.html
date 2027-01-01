@@ -21,8 +21,7 @@
         }
         <span class="ef-pill__label">{{ item.labelKey | translate }}</span>
         @if (!hideCounts() && item.count !== undefined) {
-          <span class="ef-pill__sep" aria-hidden="true">·</span>
-          <span class="ef-pill__count">{{ item.count }}</span>
+          <span class="ef-pill__count count-badge">{{ item.count }}</span>
         }
       </button>
     }

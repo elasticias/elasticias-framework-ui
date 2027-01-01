@@ -1,3 +1,14 @@
+## 1.0.82 (2027-01-01)
+
+### Added
+
+- `EfModuleId` gains `'help'`, with its accent token `--m-help` (#007a5a, the knowledge-base teal, 5.34:1 on white) and the `[data-module="help"]` rule. It is not in the default `EF_MODULES` list; an app that wants a Help module declares it in its own registry.
+
+### Fixed
+
+- `ef-radio` and `ef-multi-select` no longer put `autofocus` on their inputs. PrimeNG leaves its `autofocus` input undefined and its AutoFocus directive only removes the attribute for an exact `false`, so every option input carried `autofocus="true"` and the browser focused the first one on render and scrolled the page to it (a guide opened at its quiz, a list's filter took focus). Both wrappers now bind `[autofocus]="false"`; a spec checks no rendered element has the attribute.
+- Library components no longer draw a middle dot "·" between items: side-by-side facts are spaced by layout (ef-order-builder, ef-product-typeahead, ef-change-history, ef-data-card inline parts, ef-pager, ef-build-stamp, ef-page-outline kicker, ef-pill-group), counts read "Label (4)", text joined in code uses a comma, and a tooltip's keyboard shortcut sits in parentheses. List bullets in rich text and masked values are unchanged.
+
 ## 1.0.81 (2027-01-01)
 
 ### Added

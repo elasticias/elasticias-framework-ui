@@ -14,7 +14,7 @@
         (selectionChangeEvent)="onSizeChange($event)"
       />
       @if (totalCount() > 0) {
-        <span>· {{ range().start }}–{{ range().end }} {{ ofLabelKey() | translate }} {{ totalCount() }}</span>
+        <span class="range">{{ range().start }}–{{ range().end }} {{ ofLabelKey() | translate }} {{ totalCount() }}</span>
       }
     </div>
   } @else {

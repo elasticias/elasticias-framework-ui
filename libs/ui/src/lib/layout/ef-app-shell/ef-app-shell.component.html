@@ -21,7 +21,7 @@
       aria-controls="ef-app-shell-side"
       [attr.aria-expanded]="!sideCollapsed()"
       [attr.aria-label]="(sideCollapsed() ? 'common_sidebar_show' : 'common_sidebar_hide') | translate"
-      [pTooltip]="((sideCollapsed() ? 'common_sidebar_show' : 'common_sidebar_hide') | translate) + ' · ' + shortcutHint"
+      [pTooltip]="((sideCollapsed() ? 'common_sidebar_show' : 'common_sidebar_hide') | translate) + ' (' + shortcutHint + ')'"
       tooltipPosition="right"
       (click)="toggleSide()"
     >
