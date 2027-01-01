@@ -333,6 +333,11 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
         // the context without canWrite memoizes "unknown" (Save shown) and,
         // the context being the same object, never re-reads it.
         this.context.canWrite = this.canWrite;
+        // Same reason: the toolbar reads backToList on that first render.
+        // It is not recomputed on later navigations, and needs not be: the
+        // ones a reused instance sees (new record → /details/<id>, duplicate
+        // → /details/<id>?mode=duplicate) all stay under /details.
+        this.context.backToList = this.hasList() ? () => this.navigateBack() : undefined;
         // Bumped before super too, so the render inside it recomputes
         // canWrite from the grants super is about to set rather than from a
         // value memoized on an earlier read.
@@ -587,6 +592,16 @@ export abstract class AbstractDetailScreenV2<TItem extends object = any>
             return;
         }
         this.navigateBack();
+    }
+
+    /**
+     * Whether this screen has a list to go back to, which puts the back
+     * arrow in ef-detail-toolbar (through `context.backToList`). True when
+     * the URL holds `/details`, the rule `navigateBack()` follows; false on
+     * a singleton (one document, no list). Override to opt out.
+     */
+    protected hasList(): boolean {
+        return (this.router.url || '').split('?')[0].includes('/details');
     }
 
     /** Navigate back to the list (strip `/details` and any id). */

@@ -1259,6 +1259,19 @@
   letter-spacing: -0.015em;
 }
 
+/* The back arrow to the list, first in the identity. It never shrinks, so a
+   long title wraps rather than squeezing it. */
+.detail-toolbar .detail-back {
+  display: inline-flex;
+  flex: none;
+}
+
+/* The arrow is an icon-font glyph, which bidi never mirrors. It points to
+   where the list is: the start of the line, the right in Arabic. */
+[dir='rtl'] .detail-toolbar .detail-back .pi-arrow-left {
+  transform: scaleX(-1);
+}
+
 /* ──────────── DETAIL GRID + CARD ───────────────────────────────── */
 
 /* .detail-grid is defined once, with its 1280px split, next to .detail-stack
@@ -5143,6 +5156,17 @@ input.ef-input[type='number'] {
   .detail-toolbar .right .btn.btn--keep-label {
     inline-size: auto;
     padding: 0 16px;
+  }
+}
+
+/* The back arrow sits in the identity, out of reach of the .right rules
+   above, so it gets the touch tier here: a thumb needs 48px on a phone,
+   pointer or not (the breakpoint EfViewportService uses). */
+@media (max-width: 767px) {
+  .detail-toolbar .detail-back .btn {
+    min-inline-size: var(--hit-touch);
+    min-block-size: var(--hit-touch);
+    justify-content: center;
   }
 }
 

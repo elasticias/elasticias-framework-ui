@@ -67,3 +67,21 @@ describe('ef-detail-toolbar reflow', () => {
     expect(keep[keep.length - 1].media).toContain('max-width: 767px');
   });
 });
+
+describe('ef-detail-toolbar back arrow styles', () => {
+  it('never lets the arrow shrink', () => {
+    expect(decls('.detail-toolbar .detail-back', 'flex').some((d) => d.value === 'none')).toBe(true);
+  });
+
+  it('gives it the touch tier on a phone', () => {
+    const inline = decls('.detail-toolbar .detail-back .btn', 'min-inline-size');
+    const block = decls('.detail-toolbar .detail-back .btn', 'min-block-size');
+    expect(inline.some((d) => d.media.includes('max-width: 767px') && d.value === 'var(--hit-touch)')).toBe(true);
+    expect(block.some((d) => d.media.includes('max-width: 767px') && d.value === 'var(--hit-touch)')).toBe(true);
+  });
+
+  it('points the arrow to the start of the line in Arabic', () => {
+    const flip = decls('[dir=rtl] .detail-toolbar .detail-back .pi-arrow-left', 'transform');
+    expect(flip.some((d) => d.value === 'scaleX(-1)')).toBe(true);
+  });
+});

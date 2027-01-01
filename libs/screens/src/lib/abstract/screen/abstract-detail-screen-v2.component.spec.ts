@@ -937,3 +937,78 @@ describe('AbstractDetailScreenV2 audit value lists', () => {
     expect(screen.auditEntityType()).toBeNull();
   });
 });
+
+@Component({ template: '', standalone: true })
+class NoListDetailScreen extends AbstractDetailScreenV2<{ id: string }> {
+  protected override getConfig() {
+    return TestConfig;
+  }
+  protected override hasList(): boolean {
+    return false;
+  }
+}
+
+/**
+ * The way back to the list lives on the context, so ef-detail-toolbar can
+ * draw the arrow on every detail screen. A screen has a list when its URL
+ * holds `/details` (the rule navigateBack() follows); a singleton such as a
+ * tenant profile has none, and gets no arrow.
+ */
+describe('AbstractDetailScreenV2 back to the list', () => {
+  async function open(
+    url: string,
+    mode: Mode = 'edit',
+    component: typeof TestDetailScreen | typeof NoListDetailScreen = TestDetailScreen,
+  ) {
+    sessionStorage.clear();
+    localStorage.clear();
+    StorageUtils.setSession('CURRENT_USER_GRANTS', { TestDetailItem: { permissions: [Permissions.Read] } });
+    await TestBed.configureTestingModule({
+      imports: [component],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: routeFor(mode) },
+        { provide: FakeDetailClient, useValue: new FakeDetailClient() },
+        {
+          provide: CacheService,
+          useValue: { configure() { /* no-op */ }, getCache: () => null, setCache() { /* no-op */ } },
+        },
+        { provide: ToastService, useValue: { showSuccess() { /* no-op */ }, showError() { /* no-op */ } } },
+        { provide: ConfirmDialogService, useValue: { confirm() { /* no-op */ } } },
+        { provide: SCREEN_REF_DATA_SERVICE, useValue: fakeRefData },
+      ],
+    }).compileComponents();
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    vi.spyOn(router, 'url', 'get').mockReturnValue(url);
+    const fixture = TestBed.createComponent(component);
+    fixture.detectChanges();
+    return { fixture, screen: fixture.componentInstance, router };
+  }
+
+  it('stamps backToList on a /details URL, and it navigates to the list', async () => {
+    const { screen, router } = await open('/sales/orders/details/42');
+    expect(screen.context.backToList).toBeTypeOf('function');
+    screen.context.backToList!();
+    expect(router.navigate).toHaveBeenCalledWith(['/sales/orders']);
+  });
+
+  it('stamps it on a new record and on a duplicate too (both stay under /details)', async () => {
+    const created = await open('/sales/orders/details', 'new');
+    expect(created.screen.context.backToList).toBeTypeOf('function');
+    TestBed.resetTestingModule();
+    const dup = await open('/sales/orders/details/42?mode=duplicate', 'duplicate');
+    expect(dup.screen.context.backToList).toBeTypeOf('function');
+  });
+
+  it('leaves it unset on a singleton URL with no /details', async () => {
+    const { screen } = await open('/admin/tenant-profile');
+    expect(screen.context.backToList).toBeUndefined();
+  });
+
+  it('lets a screen opt out by overriding hasList()', async () => {
+    const { screen } = await open('/sales/orders/details/42', 'edit', NoListDetailScreen);
+    expect(screen.context.backToList).toBeUndefined();
+  });
+
+});
