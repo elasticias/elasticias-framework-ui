@@ -109,7 +109,7 @@
       "paper":        { "$ref": "ink.100" },
       "paper-alt":    "#ffffff",
       "rule":         { "$ref": "ink.300" },
-      "rule-control": "#8790a0",
+      "rule-control": "#7f8898",
       "focus-ring":   { "$ref": "ink.900" },
       "text":         { "$ref": "ink.900" },
       "text-mute":    { "$ref": "ink.600" },

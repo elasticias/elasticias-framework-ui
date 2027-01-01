@@ -177,10 +177,11 @@
   /* The edge of anything you click or type in: inputs, selects, date
      triggers, checkboxes, ghost buttons, the pill-group track. WCAG 1.4.11
      asks 3:1 for a control boundary; --rule gave 1.23:1, so a ghost button
-     read as a floating label. #8790a0 sits between ink-400 and ink-500 and
-     measures 3.22:1 on --paper-alt. Containers (cards, menus, dialogs,
-     tables) stay on --rule. */
-  --rule-control: #8790a0;
+     read as a floating label. #7f8898 sits between ink-400 and ink-500 and
+     measures 3.57:1 on --paper-alt and 3.21:1 on --paper, so a control placed
+     straight on the page ground passes too, not only one inside a card.
+     Containers (cards, menus, dialogs, tables) stay on --rule. */
+  --rule-control: #7f8898;
   /* One focus ring for the whole lib, 2px with a 2px offset. It was a mix of
      --tenant-400 (2.81:1 in dark, under 3:1) and 35 to 40% ink (2.27:1). Full
      ink clears 18.9:1 light and 15.7:1 dark and cannot clash with a tenant
@@ -278,7 +279,7 @@
   --rule:       rgba(248, 249, 251, 0.16);
   --rule-hover: rgba(248, 249, 251, 0.45);
   --rule-soft:  rgba(248, 249, 251, 0.08);
-  --rule-control: rgba(248, 249, 251, 0.38);  /* 3.42:1 on --paper-alt */
+  --rule-control: rgba(248, 249, 251, 0.38);  /* 3.42:1 on --paper-alt, 3.44:1 on --paper */
   --focus-ring: var(--ink-50);                /* 15.7:1 on --paper-alt */
   --text:       var(--ink-50);
   --text-mute:  var(--ink-300);
