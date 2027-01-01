@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import {
     EF_MODULES_TOKEN,
@@ -11,7 +11,7 @@ import {
     EfViewport,
     EfViewportService,
 } from '@elasticias/core';
-import { computed, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { EfAppShellComponent } from './ef-app-shell.component';
 
@@ -235,5 +235,57 @@ describe('EfAppShellComponent side-panel default on tablets', () => {
         delete f.data['ef.shell.side-collapsed'];
         f.changes.next('ef.shell.side-collapsed');
         expect(comp.sideCollapsed()).toBe(true);
+    });
+});
+
+describe('EfAppShellComponent mobile sheet marks the current screen', () => {
+    @Component({ standalone: true, template: '' })
+    class BlankComponent {}
+
+    async function setup(url: string) {
+        const current = signal<EfViewport>('mobile');
+        TestBed.configureTestingModule({
+            imports: [EfAppShellComponent, TranslateModule.forRoot()],
+            providers: [
+                provideRouter([
+                    { path: 'sales/orders', component: BlankComponent },
+                    { path: 'sales/orders/details/:id', component: BlankComponent },
+                    { path: 'sales/free', component: BlankComponent },
+                ]),
+                { provide: EF_MODULES_TOKEN, useValue: MODULES },
+                {
+                    provide: EfViewportService,
+                    useValue: {
+                        current: current.asReadonly(),
+                        isMobile: computed(() => current() === 'mobile'),
+                        isTablet: computed(() => false),
+                        isDesktop: computed(() => false),
+                    },
+                },
+            ],
+        });
+        TestBed.inject(EfPermissionService).setPermissions([{ module: 'sales', level: 'admin' }]);
+        TestBed.inject(EfActiveModuleService).setActiveModule('sales');
+        const fixture = TestBed.createComponent(EfAppShellComponent);
+        fixture.detectChanges();
+        await TestBed.inject(Router).navigateByUrl(url);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        const link = (route: string) =>
+            fixture.nativeElement.querySelector(`a.ef-app-shell__sheet-item[href="${route}"]`) as HTMLAnchorElement;
+        return { link };
+    }
+
+    it('marks the screen link that matches the URL, and only that one', async () => {
+        const { link } = await setup('/sales/orders');
+        expect(link('/sales/orders').classList).toContain('is-active');
+        expect(link('/sales/orders').getAttribute('aria-current')).toBe('page');
+        expect(link('/sales/free').classList).not.toContain('is-active');
+    });
+
+    it('keeps the list screen marked on its detail pages, as the desktop panel does', async () => {
+        const { link } = await setup('/sales/orders/details/42');
+        expect(link('/sales/orders').classList).toContain('is-active');
     });
 });

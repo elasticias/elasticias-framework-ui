@@ -9,7 +9,7 @@ import { EfAppMainComponent } from '../ef-app-main/ef-app-main.component';
 import { EfBottomSheetComponent } from '../ef-bottom-sheet/ef-bottom-sheet.component';
 import { TooltipModule } from 'primeng/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
     EfActiveModuleService,
     EfPermissionService,
@@ -70,6 +70,10 @@ import { signal } from '@angular/core';
         TooltipModule,
         TranslateModule,
         RouterLink,
+        /* The sheet's screen links carry `routerLinkActive`. Without this
+           import the attribute was inert, so the phone menu never marked the
+           current screen. */
+        RouterLinkActive,
     ],
     host: {
         '[attr.data-viewport]': 'viewport()',
