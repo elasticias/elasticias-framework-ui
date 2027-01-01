@@ -1,3 +1,25 @@
+## 1.0.80 (2027-01-01)
+
+### Added
+
+- `ef-page-outline` with `efOutlineSection`: a "Dans cette page" outline that follows the reader (a rail from 1280px, a sticky bar and `ef-bottom-sheet` below), with optional per-section ticks and a progress count.
+- `EfScrollSpy`: the scroll tracking `ef-section-nav` used inside itself, now shared with `ef-page-outline`.
+- Tokens `--rule-control` (a 3:1 edge for clickable and typeable controls) and `--focus-ring` (one focus ring on every focusable lib control).
+
+### Changed
+
+- Solid colour pass: firmer ink levels, rules and status tints; secondary text and hints now pass AA contrast.
+- Status chips keep their tint and gain a thin edge in their own hue.
+- `ef-module-side`: near-black items on the white panel, a visible hover, a tighter rhythm.
+- `ef-app-shell`: phone menu tiles get an edge and the desktop selected state.
+- `ef-section-nav`: `active` is now a read-only signal (no consumer wrote it); its look and inputs are unchanged.
+
+### Fixed
+
+- The phone menu sheet marks the current screen again.
+- Long menus (Paramètres) open with the current screen in view, also when a folded panel unfolds.
+- Active pills and clear buttons use theme-aware washes instead of fixed greys.
+
 ## 1.0.79 (2026-12-26)
 
 ### Added
