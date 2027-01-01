@@ -224,7 +224,7 @@
 }
 
 .ef-module-side__item.is-active .ef-module-side__badge {
-  background: rgba(255, 255, 255, 0.18);
+  background: color-mix(in srgb, var(--paper) 18%, transparent);
   color: var(--paper);
 }
 

@@ -588,7 +588,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: rgba(15, 17, 21, 0.08);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
   display: inline-grid;
   place-items: center;
   color: var(--text);
@@ -597,10 +597,10 @@
 }
 
 .f-pill .clear:hover {
-  background: rgba(15, 17, 21, 0.18);
+  background: color-mix(in srgb, var(--text) 18%, transparent);
 }
 .f-pill.active .clear {
-  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--paper) 16%, transparent);
   color: var(--paper);
 }
 
@@ -4097,7 +4097,7 @@ input.ef-input[type='number'] {
 }
 
 .es .p-multiselect-token-icon:hover {
-  background: rgba(15, 17, 21, 0.12);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
   color: var(--text);
 }
 
