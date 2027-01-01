@@ -45,7 +45,8 @@ interface EfOutlineEntry {
 /**
  * The "Dans cette page" outline of a long page: a pale card listing its
  * sections, the one being read marked by a bar, with optional ticks for
- * sections done and an optional progress header. Same scrollspy engine as
+ * sections done and an optional progress header (a label, the count and
+ * a `progressbar` the label names). Same scrollspy engine as
  * `ef-section-nav` (`EfScrollSpy`); this is its outline face.
  *
  * ```html
@@ -80,6 +81,8 @@ interface EfOutlineEntry {
     },
 })
 export class EfPageOutlineComponent {
+    private static nextId = 0;
+
     protected readonly viewport = inject(EfViewportService);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly document = inject(DOCUMENT);
@@ -91,8 +94,10 @@ export class EfPageOutlineComponent {
     readonly items = input<readonly EfOutlineItem[] | null>(null);
     /** Ids of the sections done; null shows no ticks. */
     readonly completed = input<ReadonlySet<string> | null>(null);
-    /** Shows the progress header ("3 sur 8"); null shows none. */
+    /** Shows the progress header ("Votre progression", "3 sur 8"); null shows none. */
     readonly progress = input<{ done: number; total: number } | null>(null);
+    /** Translation key of the visible label above the progress count, which also names the progress bar. */
+    readonly progressLabelKey = input<string>('page_outline_progress_label');
     /** 26px rows, for dense detail screens. */
     readonly compact = input(false, { transform: booleanAttribute });
     /** Keep the URL fragment on the active section (`#rules`), so a link opens on it. */
@@ -141,6 +146,9 @@ export class EfPageOutlineComponent {
         if (!p || !p.total) return 0;
         return Math.min(100, Math.max(0, (p.done / p.total) * 100));
     });
+
+    /** Id of the progress label, unique per outline (the sheet's copy adds `-sheet`). */
+    protected readonly progressLabelId = `ef-page-outline-progress-${EfPageOutlineComponent.nextId++}`;
 
     protected readonly sheetOpen = signal(false);
 

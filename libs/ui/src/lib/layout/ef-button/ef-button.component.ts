@@ -120,6 +120,30 @@ export class EfButtonComponent implements OnInit {
   @Input() tooltipPosition: 'top' | 'bottom' | 'left' | 'right' = 'top';
 
   /**
+   * Knowledge-base anchor: written as `data-kb` on the `<button>` itself
+   * (not on the `ef-button` host), so a staff guide can point a screenshot
+   * at the element the user clicks. No visual effect; absent, no attribute.
+   * The comptoir variant binds it in the template; the PrimeNG variant
+   * passes it through p-button's `pt.root`, which is its `<button>`.
+   */
+  @Input()
+  set kb(v: string | null | undefined) {
+    this._kb = v || undefined;
+    // Memoised like pnButtonProps: a fresh object per pass would re-set p-button's pt every cycle.
+    // PrimeNG removes an attribute whose pt value is null, so a kb that is cleared
+    // passes null once it has been written; a button that never had one passes no pt.
+    if (this._kb) this.pnPassThrough = { root: { 'data-kb': this._kb } };
+    else if (this.pnPassThrough) this.pnPassThrough = { root: { 'data-kb': null } };
+  }
+  get kb(): string | undefined {
+    return this._kb;
+  }
+  private _kb: string | undefined;
+
+  /** p-button pass-through carrying `data-kb` to its `<button>`; undefined without `kb`. */
+  protected pnPassThrough: { root: { 'data-kb': string | null } } | undefined;
+
+  /**
    * Take focus on load. Bound explicitly rather than left unset: PrimeNG's
    * AutoFocus directive tests `autofocus === false`, and the control declares
    * it with no initialiser, so an unbound instance arrives as `undefined`,

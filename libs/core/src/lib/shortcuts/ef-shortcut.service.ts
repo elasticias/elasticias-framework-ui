@@ -1,7 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { computed, DestroyRef, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, isDevMode, PLATFORM_ID, signal } from '@angular/core';
 import { isMacPlatform } from './format-shortcut';
-import { comboFromEvent, isTypingTarget, normaliseKeys } from './shortcut-keys';
+import { comboFromEvent, isTypingTarget, normaliseKeys, unreachableShiftSymbol } from './shortcut-keys';
 import { EfShortcut, EfShortcutGroup } from './ef-shortcut.types';
 
 /**
@@ -84,6 +84,13 @@ export class EfShortcutService {
      */
     register(shortcut: EfShortcut): () => void {
         const entry: EfShortcut = { ...shortcut, keys: normaliseKeys(shortcut.keys) };
+        if (isDevMode() && unreachableShiftSymbol(shortcut.keys)) {
+            // Kept registered (it still lists in the shortcuts dialog), but no keystroke produces it.
+            console.warn(
+                `EfShortcutService: "${shortcut.keys}" (${shortcut.id}) can never fire: Shift is part of typing a symbol, ` +
+                    'so write the printed character instead (e.g. "?" rather than "shift+/").',
+            );
+        }
 
         this.registry.update(map => {
             const next = new Map(map);

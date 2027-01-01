@@ -54,3 +54,49 @@ describe('EfButtonComponent accessible name', () => {
         warn.mockRestore();
     });
 });
+
+/** `kb` names the button for the staff knowledge base's screenshots. */
+describe('EfButtonComponent kb anchor', () => {
+    function render(inputs: Record<string, unknown>) {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({ imports: [EfButtonComponent, TranslateModule.forRoot()] });
+        const fixture = TestBed.createComponent(EfButtonComponent);
+        for (const [k, v] of Object.entries(inputs)) fixture.componentRef.setInput(k, v);
+        fixture.detectChanges();
+        return fixture.nativeElement as HTMLElement;
+    }
+
+    for (const variant of ['comptoir', 'primeng'] as const) {
+        it(`puts data-kb on the ${variant} button itself, once`, () => {
+            const host = render({ variant, label: 'Save', kb: 'order-save' });
+            const hits = host.querySelectorAll('[data-kb]');
+            expect(hits.length).toBe(1);
+            expect(hits[0].tagName).toBe('BUTTON');
+            expect(hits[0].getAttribute('data-kb')).toBe('order-save');
+            expect(host.hasAttribute('data-kb')).toBe(false);
+            // Not on p-button's own host either: only the clicked <button>.
+            expect(host.querySelector('p-button')?.hasAttribute('data-kb') ?? false).toBe(false);
+        });
+
+        it(`removes data-kb from the ${variant} button when kb goes null`, () => {
+            TestBed.resetTestingModule();
+            TestBed.configureTestingModule({ imports: [EfButtonComponent, TranslateModule.forRoot()] });
+            const fixture = TestBed.createComponent(EfButtonComponent);
+            fixture.componentRef.setInput('variant', variant);
+            fixture.componentRef.setInput('label', 'Save');
+            fixture.componentRef.setInput('kb', 'order-save');
+            fixture.detectChanges();
+            const host = fixture.nativeElement as HTMLElement;
+            expect(host.querySelector('button')?.getAttribute('data-kb')).toBe('order-save');
+            fixture.componentRef.setInput('kb', null);
+            fixture.detectChanges();
+            expect(host.querySelector('[data-kb]')).toBeNull();
+            expect(host.hasAttribute('data-kb')).toBe(false);
+        });
+
+        it(`adds no data-kb to a ${variant} button without kb`, () => {
+            const host = render({ variant, label: 'Save' });
+            expect(host.querySelector('[data-kb]')).toBeNull();
+        });
+    }
+});

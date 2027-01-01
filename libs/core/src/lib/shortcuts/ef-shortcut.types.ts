@@ -2,7 +2,9 @@
  * A single keyboard-shortcut registration.
  *
  * `keys` uses a small normalised syntax: lowercase modifier tokens joined
- * with `+`, in any order, for example `'mod+d'`, `'shift+/'`, `'e'`, `'enter'`.
+ * with `+`, in any order, for example `'mod+d'`, `'?'`, `'e'`, `'enter'`.
+ * A symbol is written as the character it prints (`'?'`, `'mod+/'`) and
+ * matches on every keyboard layout; `'shift+/'` is read as `'?'`.
  * `mod` is the one platform-aware token: it means Command on macOS and
  * Control everywhere else. Never register a literal `'meta'` or `'ctrl'`
  * to mean "the primary modifier". That is what `mod` is for.

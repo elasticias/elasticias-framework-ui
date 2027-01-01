@@ -24,13 +24,26 @@ class FakeIntersectionObserver {
 
 const rect = (top: number) => ({ top, bottom: top + 300, left: 0, right: 800, width: 800, height: 300, x: 0, y: top, toJSON() { return {}; } });
 
-function setup(overrides: Partial<EfScrollSpyOptions> = {}) {
+interface SetupLayout {
+  /** The scroller's padding-top in px (16 on a phone). */
+  padTop?: number;
+  /** Height of the sticky toolbar; null renders no toolbar at all. */
+  chrome?: number | null;
+}
+
+function setup(overrides: Partial<EfScrollSpyOptions> = {}, layout: SetupLayout = {}) {
   const root = document.createElement('div');
   root.className = 'ef-app-main__content';
-  const toolbar = document.createElement('div');
-  toolbar.className = 'detail-toolbar';
+  if (layout.padTop) root.style.paddingTop = `${layout.padTop}px`;
   const host = document.createElement('div');
-  root.append(toolbar, host);
+  if (layout.chrome !== null) {
+    const toolbar = document.createElement('div');
+    toolbar.className = 'detail-toolbar';
+    // jsdom lays nothing out: offsetHeight is 0 unless stubbed.
+    if (layout.chrome) Object.defineProperty(toolbar, 'offsetHeight', { value: layout.chrome, configurable: true });
+    root.append(toolbar);
+  }
+  root.append(host);
   const ids = ['summary', 'steps', 'quiz'];
   const elements = ids.map((id) => {
     const el = document.createElement('section');
@@ -120,6 +133,52 @@ describe('EfScrollSpy', () => {
     root.dispatchEvent(new Event('scrollend'));
     sectionSpy().fire();
     expect(spy.active()).toBe('steps');
+  });
+
+  /*
+   * Sticky geometry, measured from the scrollport's top edge. A sticky box
+   * with `top: T` in a scroller padded by P pins at P + T; the pinned list
+   * (the phone bar, extraHead px tall) therefore ends at P + stickyTop +
+   * extraHead. A click lands the section at headOffset (the scrollTo target
+   * is the section's offset minus it), which must be `offset` px below
+   * that bar, with or without a toolbar.
+   */
+  describe('sticky top in a padded scroller', () => {
+    const PAD = 16;
+    const BAR = 40;
+    const GAP = 12;
+    const SECTION_TOP = 900;
+    const SCROLL_TOP = 100;
+
+    function geometry(chrome: number | null) {
+      const { spy, place, scrollTo } = setup({ extraHead: () => BAR, offset: () => GAP }, { padTop: PAD, chrome });
+      place({ summary: 0, steps: 500, quiz: SECTION_TOP });
+      spy.go('quiz');
+      const scrolled = scrollTo.mock.calls[0][0].top as number;
+      const landing = SECTION_TOP + SCROLL_TOP - scrolled;
+      const barBottom = PAD + spy.stickyTop() + BAR;
+      return { stickyTop: spy.stickyTop(), landing, barBottom };
+    }
+
+    it('with no chrome the list pins flush at the scrollport top (top = -padding)', () => {
+      const g = geometry(null);
+      expect(g.stickyTop).toBe(-PAD);
+      expect(g.barBottom).toBe(BAR);
+      // A picked section lands just under the bar, the gap clear of it.
+      expect(g.landing - g.barBottom).toBe(GAP);
+    });
+
+    it('with a 56px toolbar the list pins right under it', () => {
+      const g = geometry(56);
+      expect(g.stickyTop).toBe(56 - PAD);
+      expect(g.barBottom).toBe(56 + BAR);
+      expect(g.landing - g.barBottom).toBe(GAP);
+    });
+
+    it('with no padding and no chrome the top is a plain zero', () => {
+      const { spy } = setup({}, { chrome: null });
+      expect(spy.stickyTop()).toBe(0);
+    });
   });
 
   it('updateUrl writes the fragment without a history entry', () => {
