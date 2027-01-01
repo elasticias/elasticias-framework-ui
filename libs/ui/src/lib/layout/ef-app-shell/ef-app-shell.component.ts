@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EfViewportService } from '@elasticias/core';
@@ -7,6 +7,7 @@ import { EfModuleSideComponent } from '../ef-module-side/ef-module-side.componen
 import { EfAppTopComponent } from '../ef-app-top/ef-app-top.component';
 import { EfAppMainComponent } from '../ef-app-main/ef-app-main.component';
 import { EfBottomSheetComponent } from '../ef-bottom-sheet/ef-bottom-sheet.component';
+import { scrollActiveIntoView } from '../shared/scroll-active-into-view';
 import { TooltipModule } from 'primeng/tooltip';
 import { TranslateModule } from '@ngx-translate/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -131,7 +132,28 @@ export class EfAppShellComponent {
         this.prefs.set(EF_SIDE_COLLAPSED_KEY, value);
     }
 
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
     constructor() {
+        // The sheet lists every screen of the module, so on a long module the
+        // current one opened off screen. Place it each time the sheet opens,
+        // without animation: the sheet is already sliding in, and a second
+        // motion inside it reads as a jump. A macrotask, so the sheet body is
+        // laid out and RouterLinkActive has marked the entry.
+        let pending: ReturnType<typeof setTimeout> | undefined;
+        effect(() => {
+            if (!this.switcherOpen()) return;
+            clearTimeout(pending);
+            pending = setTimeout(() => {
+                scrollActiveIntoView(
+                    this.host.nativeElement.querySelector<HTMLElement>('.ef-bottom-sheet__body'),
+                    '.ef-app-shell__sheet-item.is-active',
+                    'auto',
+                );
+            });
+        });
+        inject(DestroyRef).onDestroy(() => clearTimeout(pending));
+
         // A store that hydrates after sign in announces the key it filled.
         // A key it removed takes the panel back to the viewport default.
         this.prefs.changes?.pipe(takeUntilDestroyed()).subscribe((key) => {

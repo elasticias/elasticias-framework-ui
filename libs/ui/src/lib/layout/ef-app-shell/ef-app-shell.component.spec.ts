@@ -274,7 +274,7 @@ describe('EfAppShellComponent mobile sheet marks the current screen', () => {
         fixture.detectChanges();
         const link = (route: string) =>
             fixture.nativeElement.querySelector(`a.ef-app-shell__sheet-item[href="${route}"]`) as HTMLAnchorElement;
-        return { link };
+        return { link, fixture };
     }
 
     it('marks the screen link that matches the URL, and only that one', async () => {
@@ -287,5 +287,26 @@ describe('EfAppShellComponent mobile sheet marks the current screen', () => {
     it('keeps the list screen marked on its detail pages, as the desktop panel does', async () => {
         const { link } = await setup('/sales/orders/details/42');
         expect(link('/sales/orders').classList).toContain('is-active');
+    });
+
+    it('places the current screen in view each time the sheet opens, without animation', async () => {
+        const { fixture } = await setup('/sales/free');
+        const body = fixture.nativeElement.querySelector('.ef-bottom-sheet__body') as HTMLElement;
+        body.getBoundingClientRect = () => ({ top: 0, bottom: 300, height: 300 }) as DOMRect;
+        const free = fixture.nativeElement.querySelector('a.ef-app-shell__sheet-item[href="/sales/free"]') as HTMLElement;
+        free.getBoundingClientRect = () => ({ top: 700, bottom: 748, height: 48 }) as DOMRect;
+        const scrollTo = vi.fn();
+        body.scrollTo = scrollTo as unknown as typeof body.scrollTo;
+
+        fixture.componentInstance.openSwitcher();
+        fixture.detectChanges();
+        await new Promise<void>(r => setTimeout(r, 0));
+        expect(scrollTo).toHaveBeenCalledTimes(1);
+        expect(scrollTo.mock.calls[0][0].behavior).toBe('auto');
+
+        fixture.componentInstance.closeSwitcher();
+        fixture.detectChanges();
+        await new Promise<void>(r => setTimeout(r, 0));
+        expect(scrollTo).toHaveBeenCalledTimes(1);
     });
 });
