@@ -30,7 +30,9 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  /* 12px, was 16: with the items at 34px this fits two more screens in a
+     1000px-tall window, which matters on the 30-item Paramètres list. */
+  gap: 12px;
 }
 
 .ef-module-side__footer {
@@ -110,7 +112,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   padding: 0 12px;
   font-family: var(--font-mono);
   font-size: 9.5px;
@@ -120,9 +122,9 @@
   /* `--text-soft` reads as a separator elsewhere, but this is a label, and at
      9.5px it is nowhere near the large-text exemption: it measured 2.49:1 in
      light and 3.42:1 in dark on `--paper-alt`, on permanent chrome present on
-     every screen. `--text-mute` is the lightest step that clears AA here
-     (4.82:1 light / 6.63:1 dark); the size, the caps and the tracking are
-     what keep this recessive now, not the colour. */
+     every screen. `--text-mute` clears AA here (8.21:1 light / 10.96:1
+     dark). It stays grey on purpose: with the items near black, the grey
+     title is what separates a group title from the screens under it. */
   color: var(--text-mute);
 
   &::before {
@@ -157,10 +159,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 36px;
-  padding: 7px 12px;
+  min-height: 34px;
+  padding: 6px 12px;
   border-radius: var(--r-pill);
-  color: var(--text-mute);
+  /* Near black, not --text-mute: the items sat at 4.82:1 beside a 17.9:1 rail
+     and active pill, so the list looked washed out. A touch under --text
+     (15.5:1 light, 13.4:1 dark) leaves hover a step to go to. */
+  color: color-mix(in srgb, var(--text) 92%, var(--paper-alt));
   text-decoration: none;
   font-size: 13.5px;
   font-weight: 600;
@@ -170,9 +175,11 @@
     color var(--t-fast) var(--ease-out),
     background-color var(--t-fast) var(--ease-out);
 
+  /* A 7% ink wash. The old --paper ground measured 1.05:1 on the panel,
+     so hover was effectively invisible; this is 1.16:1 light, 1.21:1 dark. */
   &:hover {
     color: var(--text);
-    background: var(--paper);
+    background: color-mix(in srgb, var(--text) 7%, transparent);
   }
 
   &.is-active {
@@ -192,7 +199,6 @@
   width: 16px;
   text-align: center;
   flex-shrink: 0;
-  opacity: 0.85;
 }
 
 .ef-module-side__label {
@@ -220,4 +226,13 @@
 .ef-module-side__item.is-active .ef-module-side__badge {
   background: rgba(255, 255, 255, 0.18);
   color: var(--paper);
+}
+
+/* The panel also shows on touch tablets (768px and up), where a 34px row is
+   too small to tap. Keyed on pointer, as the form fields are, and last in the
+   file so the base rule does not win. */
+@media (pointer: coarse) {
+  .ef-module-side__item {
+    min-height: var(--hit-touch);
+  }
 }
